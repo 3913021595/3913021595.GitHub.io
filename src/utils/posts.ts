@@ -104,6 +104,24 @@ export function groupPostsByYear(posts: PostEntry[]): { year: number; posts: Pos
   return [...groups.entries()].sort((a, b) => b[0] - a[0]).map(([year, list]) => ({ year, posts: list }));
 }
 
+export interface MonthlyPostsRow {
+  year: number;
+  /** 长度 12，下标 0 对应 1 月，值为当月文章数 */
+  months: number[];
+}
+
+export function groupPostsByMonth(posts: PostEntry[]): MonthlyPostsRow[] {
+  const map = new Map<number, number[]>();
+  for (const post of posts) {
+    const d = post.data.publishedAt;
+    const year = d.getUTCFullYear();
+    const month = d.getUTCMonth();
+    if (!map.has(year)) map.set(year, Array.from({ length: 12 }, () => 0));
+    map.get(year)![month] += 1;
+  }
+  return [...map.entries()].sort((a, b) => b[0] - a[0]).map(([year, months]) => ({ year, months }));
+}
+
 export function relatedPosts(current: PostEntry, all: PostEntry[], limit = 2): PostEntry[] {
   const currentTags = new Set(current.data.tags);
   return all

@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageIntro from "../../components/PageIntro.astro";
-import { formatDate, getPublishedPosts, groupPostsByYear, postUrl } from "../../utils/posts";
+import { formatDate, getPublishedPosts, groupPostsByMonth, groupPostsByYear, postUrl } from "../../utils/posts";
 
 const posts = await getPublishedPosts();
 const groups = groupPostsByYear(posts);
+const months = groupPostsByMonth(posts);
+const heatLevel = (n: number) => (n <= 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
 ---
 <BaseLayout
   title="归档"
@@ -20,6 +22,41 @@ const groups = groupPostsByYear(posts);
   </PageIntro>
   <section class="page-section tint">
     <div class="archive-wrap">
+      <div class="cal-card">
+        <div class="cal-head">
+          <h2 class="cal-title">写作日历<small>WRITING CALENDAR</small></h2>
+          <div class="cal-legend" aria-hidden="true">
+            <span>少</span>
+            <span class="cal-cell is-0"></span>
+            <span class="cal-cell is-1"></span>
+            <span class="cal-cell is-2"></span>
+            <span class="cal-cell is-3"></span>
+            <span class="cal-cell is-4"></span>
+            <span>多</span>
+          </div>
+        </div>
+        <div class="cal-grid" role="img" aria-label="每月写作次数统计，颜色越深代表当月写作越多">
+          <div class="cal-row">
+            <span class="cal-year-label" aria-hidden="true"></span>
+            <div class="cal-months" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, i) => <span>{i + 1}</span>)}
+            </div>
+          </div>
+          {months.map((row) => (
+            <div class="cal-row">
+              <span class="cal-year-label">{row.year}</span>
+              <div class="cal-cells">
+                {row.months.map((count, i) => (
+                  <span
+                    class={`cal-cell is-${heatLevel(count)}`}
+                    title={`${row.year}年${i + 1}月 · ${count} 篇`}
+                  ></span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
       {groups.map((group) => (
         <section aria-labelledby={`year-${group.year}`}>
           <h2 class="timeline-year" id={`year-${group.year}`}>
