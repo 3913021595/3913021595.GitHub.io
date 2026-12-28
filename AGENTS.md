@@ -25,10 +25,11 @@
 - GitHub 仓库：<https://github.com/3913021595/3913021595.GitHub.io>
 - 仓库名大小写规范：GitHub 会提示 `3913021595.GitHub.io`，本地 `origin` 已使用这个规范地址。GitHub Pages 域名始终是小写 `3913021595.github.io`。
 - 默认分支：`main`
-- 当前发布基线：**第 1 版**，标签 `v1`（中英文界面切换）；第 0 版为标签 `v0`、提交 `46f07800e935d0b15828015be7c0b1fd6b3ed756`。
-  - 第 0 版内容：新版首页、可切换背景横幅、个人兴趣栏、初始博客功能、GitHub Pages 工作流。
-  - 第 1 版内容：中英文界面切换（`/en/` 路由、顶栏/抽屉语言入口、界面文案字典、hreflang、英文横幅文案）；功能提交 `6227059`。
-  - 标签不移动；后续文档/维护提交在 `v1` 之后。
+- 当前发布基线：**第 2 版，标签 `v2`（功能提交 `df4588a`，已完成本地提交，待推送上线）**：Banner 自动轮播、今日花签彩蛋、giscus 文章评论、留言箱（Twikoo）。
+  - 第 0 版（标签 `v0`，提交 `46f07800e935d0b15828015be7c0b1fd6b3ed756`）：新版首页、可切换背景横幅、个人兴趣栏、初始博客功能、GitHub Pages 工作流。
+  - 第 1 版（标签 `v1`，功能提交 `6227059`）：中英文界面切换（`/en/` 路由、顶栏/抽屉语言入口、界面文案字典、hreflang、英文横幅文案）。
+  - 第 2 版的评论/留言功能是「先上线占位、后补参数」：giscus 与 Twikoo 的参数填入 `src/data/comments.ts` 后重新构建即自动启用，无需改组件（见 §6.2）。
+  - 标签不移动；已发布 tag 不回改，后续文档/维护提交在最新 tag 之后。
 
 ## 3. 目录结构与唯一真源
 
@@ -111,6 +112,7 @@ npm run sync:bili  # 手动同步 B 站公开快照
 | `/tags/[tag]/` | `tags/[tag].astro` | 标签文章列表（含 `C++` 这种需要 URL 编码的标签） |
 | `/bilibili/` | `bilibili.astro` | B 站公开主页 / 快照展示 |
 | `/friends/` | `friends.astro` | 友链 + 灵感来源（只有示例「林月物语」，其余待填） |
+| `/guestbook/` | `guestbook.astro` | 留言箱：Twikoo 留言 + 隐私说明（envId 未填时显示部署指引占位，见 §6.2） |
 | `/about/` | `about.astro` | 关于页（初版文案，含作者资料、兴趣、技术栈） |
 | `/404.html` | `404.astro` | 自定义 404 |
 | `/rss.xml` | `rss.xml.ts` | RSS 2.0 |
@@ -126,7 +128,7 @@ npm run sync:bili  # 手动同步 B 站公开快照
 ### 6.1 多语言（中文默认 + 英文 `/en/`）
 
 - 参照参考站 <https://anoth3r.top/en/> 的做法：英文版只翻译**界面**（导航、标题、按钮、说明、`aria-label` 等），文章正文、分类名、标签名、B 站公开数据等**内容字段仍是中文**；英文列表与文章页用「中文」小标记说明正文语言。
-- 英文路由与中文一一对应，统一 `/en/` 前缀：`/en/`、`/en/posts/`、`/en/posts/<slug>/`、`/en/archives/`、`/en/categories/`、`/en/categories/<url-encoded>/`、`/en/tags/`、`/en/tags/<url-encoded>/`、`/en/bilibili/`、`/en/friends/`、`/en/about/`、`/en/404/`。中文路由保持原样（`/` 开头，**不要**改成 `/zh/`）。
+- 英文路由与中文一一对应，统一 `/en/` 前缀：`/en/`、`/en/posts/`、`/en/posts/<slug>/`、`/en/archives/`、`/en/categories/`、`/en/categories/<url-encoded>/`、`/en/tags/`、`/en/tags/<url-encoded>/`、`/en/bilibili/`、`/en/guestbook/`、`/en/friends/`、`/en/about/`、`/en/404/`。中文路由保持原样（`/` 开头，**不要**改成 `/zh/`）。
 - 文案字典：`src/i18n/ui.ts`。`zh` 对象是 key 的来源，`en: Record<UiKey, string>` 让 TypeScript 强制中英 key 一致；`t(lang)` 取字典，`fmt(template, { name })` 替换占位符。新增界面文案必须同时补 zh / en，再在组件里用 `T.key`。
 - 语言切换：`Header.astro` 的 `.lang-toggle`（顶栏，显示 `EN` / `中文`）与移动抽屉里的 `.drawer-lang`；目标地址由 `switchLangHref(pathname)` 计算（同一页面的对应语言版本；404 特例 `/404.html` ↔ `/en/404/`）。它是普通 `<a>`，无 JS 也可用。
 - `lang` 流：英文页面给 `BaseLayout` 传 `lang="en"`，Layout 设置 `<html lang="en">`、`og:locale`、`hreflang` 交替链接（zh-CN / en / x-default），再把 `lang` 传给 Header / Footer；`HomeBanner / HomeProfile / HomeFeed / PostCard / BilibiliSection` 接受 `lang` prop，`utils/posts.ts` 的 `postUrl / categoryUrl / tagUrl / formatDate` 接受可选的 `lang` 参数（默认 `zh`，中文页面行为不变）。
@@ -134,6 +136,22 @@ npm run sync:bili  # 手动同步 B 站公开快照
 - 英文文章页 `src/pages/en/posts/[slug].astro` **不传 `indexable`**，因此 Pagefind 只索引中文文章页；英文界面里搜索仍检索中文内容，结果会跳到中文文章页。不要把英文文章页设为 `indexable`，否则搜索会出现重复结果。
 - 英文横幅标题 / 标签 / alt 在 `bannerTranslationsEn`（按 banner id 映射），作者英文简介与属地在 `src/data/site.ts` 的 `bioEn` / `locationEn`，友链可选英文介绍 `descriptionEn`（缺省回退中文）。英文界面标题在 `html[lang="en"]` 下改用 Georgia 衬线；英文导航较长，≤1120px 就收起主导航进抽屉（中文仍是 ≤900px）。
 - 当前状态：已推送 `main`（提交 `6227059`）并由 GitHub Pages 部署上线；线上 `/` 已含 `EN` 语言按钮，`/en/` 返回 200 且为英文界面（见 §17）。
+
+### 6.2 评论与留言箱（giscus + Twikoo，统一配置 `src/data/comments.ts`）
+
+- **无新增 npm 依赖**：giscus 与 Twikoo 都是运行时从 CDN 动态加载的脚本；两套系统的参数集中在 `src/data/comments.ts`（`giscusConfig` / `twikooConfig`），页面把配置序列化成 `#giscus-config` / `#twikoo-config` 的 JSON script，`site.ts` 读取后注入。
+- 文章页评论（giscus，存 GitHub Discussions）：
+  - 中文 `/posts/<slug>/` 与英文 `/en/posts/<slug>/` 底部都有 `PostComments.astro` 渲染的评论区（标题「评论 / Comments」）。
+  - 参数（repoId / categoryId）填齐时渲染 `#giscus-host`；`site.ts` 注入 `https://giscus.app/client.js`，`data-lang` 按 `<html lang>` 取 `zh-CN` / `en`，`data-theme` 按站点明暗取 `light` / `dark_dimmed`；`updateChrome` 里的 `syncGiscusTheme()` 在切换明暗时对已加载 iframe postMessage 换肤。
+  - 参数为空时组件渲染中英文部署指引占位框（`commentsSetupHint`），不注入脚本。
+  - **一次性启用步骤**：仓库 Settings 开启 Discussions → 安装 giscus App（<https://github.com/apps/giscus>）→ 在 Discussions 新建 Announcements 分类（只有维护者能开新帖，防灌水）→ 到 <https://giscus.app> 用仓库生成 repoId / categoryId → 填入 `src/data/comments.ts` → 重新构建。
+  - **当前状态（2026-12-28）**：giscus 已启用——repoId `R_kgDOWkXNdA`、categoryId `DIC_kwDOWkXNdM4DOkWC` 已填入 `src/data/comments.ts`；本地 preview 实测文章页 iframe（`giscus.app/zh-CN/widget`）正常加载，显示「0 条评论 / 使用 GitHub 登录」空状态，明暗切换时换肤正常；线上待推送部署后验证。
+- 留言箱（Twikoo，自部署后端）：
+  - 路由 `/guestbook/` 与 `/en/guestbook/`（`guestbook.astro`）：「给作者的话」+ 隐私说明（留言记录内容/时间/笔名/邮箱，IP 仅站长后台可见）+ Twikoo 留言组件。访客无需注册，填笔名 + 邮箱即可留言。
+  - envId 非空时 `site.ts` 从 jsdelivr（`twikoo@1.6`）加载 `twikoo.all.min.js` 并 `twikoo.init({ envId, el: "#twikoo-host", lang })`；envId 为空时显示部署指引占位框（`twikooSetupHint`）。
+  - **一次性启用步骤**：按 Twikoo 官方文档把后端部署到 Vercel（免费）等平台（数据库用 MongoDB Atlas 免费层等）→ 把后端访问地址填入 `twikooConfig.envId` → 重新构建。Vercel / MongoDB 等账号与密钥由站长自行保管，**不要写进仓库**。
+- 导航：顶栏与移动抽屉均有「留言 / Guestbook」入口（Header `links` 里 `key: "guestbook"`，编号 07，友链/关于顺延为 08/09）；`active="guestbook"` 高亮。
+- 维护提示：giscus 数据在 GitHub Discussions（可在仓库 Discussions 页管理/删帖）；Twikoo 数据在其后端（管理面板需登录后端部署时设置的管理员密码）；两者都**不在本仓库**，换后端/换仓库时要考虑数据迁移。
 
 ## 7. 首页结构与交互（重点）
 
@@ -176,7 +194,7 @@ BaseLayout
   - 用双层 `<img>` 交叉淡入 (`opacity .72s`)；`bannerToken` 防止快速连点把旧图的 load 回调应用到新状态。
   - **重要**：标题、标签、计数、圆点 active、`localStorage` 写入都放在 `reveal()`（图片真正显示后）里，**不要**提前到 `applyBanner` 开头，否则快速切换会出现图与文字不同步。
   - 选中下标存在 `localStorage["feiye-banner-index"]`，默认 0；页面 boot 时读取并 `applyBanner(saved,{instant:true})`，随后预热全部图片。
-  - 当前实现没有自动轮播，不需要定时器。
+  - 自动轮播：`site.ts` banner 段的 `BANNER_AUTOPLAY_MS`（当前 9000ms）每 9 秒前进一张；banner 上悬停（pointerenter/leave）时暂停；`document.hidden` 时跳过该 tick；`prefers-reduced-motion` 下完全不启动（`reduceMotion change` 时会重算启停）。手动切换（箭头/圆点/键盘）与自动轮播互不冲突（复用同一 `applyBanner` 与 token 机制）。
 - CSS：`global.css` 末尾「homepage background banner」段落。箭头/圆点/计数/标签是 z-index 4–7，遮罩 `.banner-overlay` z-index 2。小屏隐藏 dots，显示两侧箭头与计数。
 - 已知取舍：banner 图片是 2400×960 的预裁成品，**不是**运行时用 object-position 裁原图。要新增/调整构图改 `scripts/make_banners.py` 的 `focus_y`，或准备一张同样尺寸的新 WebP 并在 `banners.ts` 加条目。
 
@@ -193,6 +211,7 @@ BaseLayout
 - 头像：`#avatar-button` button，内含 `.avatar-halo`、`.avatar-inner > img`、`.avatar-ring-dot`。点击：
   - JS **不跳转**；加 `.is-wobbling` 触发 `.avatar-inner` 的 `avatarWobble` 关键帧（rotate ±约12° + 平移 + 轻缩放，总时长 .95s），重复点击可重触发。
   - `animationend` 和 1150ms 的 fallback timer 都会移除 class。
+  - **今日花签**（点击头像同时触发，`site.ts` 的 `showFlowerSign`）：以本地日期字符串做确定性散列，一天一签、刷新不变；中英各 14 支签文在 `I18N.flowerSigns`（文案改这里，中英都要改）；卡片 `.flower-sign` 跟随头像定位、9 秒自动消失、点击卡片可关闭；reduced-motion 下仍显示（过渡由全局降级压平）。
   - `prefers-reduced-motion: reduce` 下关闭动画与 halo 呼吸。
   - 别把按钮改成链接；若需要跳转，另做。
 - 社交图标：B 站图标 → `siteConfig.author.bilibiliUrl`（外链新窗口）；信封 → `mailto:3913021595@qq.com`；RSS → `/rss.xml`。只有三个可见图标，没加 GitHub 图标。
@@ -298,14 +317,15 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 `src/scripts/site.ts` 负责的客户端功能（不要在这些功能同时改坏）：
 
 1. 旧 hero 场景切换（legacy）与整体主题 `chooseTheme`；`#tone-toggle` / `updateChrome`。
-2. 新首页 banner（`#home-banner`，独立于旧 scenes，详见 §7.1）。
+2. 新首页 banner（`#home-banner`，独立于旧 scenes，详见 §7.1）：含 9 秒自动轮播（悬停暂停 / 隐藏跳过 / reduced-motion 不启动）。
 3. Canvas 花瓣（`#petal-canvas`）。
 4. 移动抽屉（`#mobile-drawer`、`#menu-toggle`、`[data-close-drawer]`、`#drawer-close`）；`body.drawer-open` 锁滚动，Esc 关闭。
 5. Pagefind 搜索（`#search-toggle` / `#search-pop` / `#search-input` / `#search-results` / `#search-msg`）；`Ctrl/⌘+K` 或 `/` 打开，Esc 关闭；懒加载 `/pagefind/pagefind.js`（带 `/* @vite-ignore */`）。动态渲染 `data.meta.title` 与 `data.excerpt`，结果最多 6 条。开发模式未 build 时提示索引未就绪。
 6. 复制代码、复制 Markdown、`flashLabel`；剪贴板优先 `navigator.clipboard`，降级为 textarea+execCommand。
 7. 阅读进度 `#reading-progress`、目录滚动高亮 `.toc-link`（按标题 id，阈值 top<=150）、`#back-to-top`。
-8. 头像摇摆动效（见 §7.2）。
+8. 头像摇摆动效与「今日花签」卡片（见 §7.2）。
 9. `announce`/`#scene-live` aria-live。
+10. 评论/留言加载器（见 §6.2）：giscus（文章页 `#giscus-host` + `#giscus-config`，含 `syncGiscusTheme` 明暗换肤）与 Twikoo（留言箱 `#twikoo-host` + `#twikoo-config`）；配置为空时组件只渲染指引占位，这里什么都不做。
 
 注意：`site.ts` 顶部 `// @ts-nocheck` 是历史选择。新增代码尽量写类型；如果去掉这行，要准备处理大量已有 DOM 类型问题并跑 `npm run check`。
 - `site.ts` 里的动态界面文案（搜索提示、复制按钮、主题按钮 aria、横幅 live 文案等）集中在文件顶部的 `I18N` 对象中，按 `<html lang>` 选择中英文；改文案时中英文两处都要改。
@@ -424,7 +444,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 ## 16. Git、代理、凭据与本机环境
 
-- 规范 Git 仓库目录：`Git\`；`git -C Git status` 干净；`main` 跟踪 `origin/main`；现有 annotated tag：`v0`（初始版本，提交 `46f0780...`）与 `v1`（中英文界面，功能提交 `6227059`）；`git push origin main`、`git push origin v0`、`git push origin v1` 均已成功。
+- 规范 Git 仓库目录：`Git\`；`git -C Git status` 干净；`main` 跟踪 `origin/main`；现有 annotated tag：`v0`（初始版本，提交 `46f0780...`）、`v1`（中英文界面，功能提交 `6227059`）与 `v2`（第 2 版交互，功能提交 `df4588a`）；`git push origin main`、`git push origin v0`、`git push origin v1` 均已成功（`v2` 待推送）。
 - 本机终端直连 GitHub 的 HTTPS 曾 `Recv failure: Connection was reset`；开启 VPN 后系统代理为 `http://127.0.0.1:12450`，并且只在 `Git\.git\config`（local）里配置了：
 
   ```text
@@ -444,8 +464,9 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 代码/构建：
 
-- `npm run check` 通过。最后一次（2026-12-28，加英文版后）：`Result (48 files): 0 errors, 0 warnings, 0 hints`（48 是检查到的 .astro/.ts 等文件数量；加入 AGENTS.md 不改变它）。
-- `npm run build` 通过：最近产出 60 个静态 HTML 页面（中文 30 + 英文 30）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
+- `npm run check` 通过。最后一次（2026-12-28，第 2 版交互功能后）：`Result (52 files): 0 errors, 0 warnings, 0 hints`（52 是检查到的 .astro/.ts 等文件数量，新增了 comments.ts / PostComments / 留言箱页面）。
+- `npm run build` 通过：最近产出 62 个静态 HTML 页面（中文 31 + 英文 31，含中英文留言箱各 1 页）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
+- 第 2 版交互验收（Chrome，本地 preview :4321）：首页 banner 无操作等待 20 秒计数 01 → 03、标题同步（9 秒自动轮播正常）；点头像出现「✦ 今日花签」浮动卡片（摇摆动效同现，9 秒自动消失）；`/guestbook/` 显示「给作者的话」「亲爱的访客…」引导与 Twikoo 部署指引占位，顶栏出现「留言」导航；`/posts/linear-sieve/` 底部「评论」区 giscus iframe（`giscus.app/zh-CN/widget`）真实加载、显示「0 条评论 / 使用 GitHub 登录」空状态，点击 `#tone-toggle` 后 iframe 在浅色/深色间换肤正常。**Twikoo 后端部署并填入 envId 后需复测真实留言组件**（当前占位是预期行为，不是故障）。
 - 站内链接/资源检查（Python 一次性脚本，解析 `dist` 全部 HTML 的 `href` / `src`）上次结果：2332 条站内链接 0 broken；60 个页面的 `.lang-toggle` 目标全部存在（中文 ↔ 英文对应页面）。`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源/路由后重新查。
 - 英文版验收：`/en/` 在 Chrome 桌面宽度（约 1680×1003）与窄窗口（约 754×911）下实际打开：英文导航、横幅英文标题/标签（如 Hu Tao · Lounging）、`中文` 切换按钮、移动抽屉（英文菜单 + 底部语言入口）正常；`/en/posts/linear-sieve/` 的界面英文、日期与字数格式英文、正文中文并带「中文」标记；`/en/about/`、`/en/posts/` 正常。已在 `/en/posts/linear-sieve/` 点语言按钮跳回 `/posts/linear-sieve/`，中文页显示 `EN` 按钮。**尚未**用真实手机/430px 视口复测英文页（本机无头截图被沙箱拦截），改移动端样式后请补测。
 - 线上验证（推送后）：`https://3913021595.github.io/` 首页含 `EN` 语言切换链接；`https://3913021595.github.io/en/` 返回 HTTP 200，标题英文，出现 `Pinned Posts`、`中文` 切换链接与英文横幅（Moonlit Blossoms），文章正文仍为中文并带「中文」标记。若浏览器仍显示旧版，先强刷（Ctrl+F5）。
@@ -512,7 +533,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 - 首页 banner 10 张中 6 张来自用户提供图片；用户原图/官方角色/游戏图标版权归原权利人，商业转载/公开传播需确认授权。当前头像、H1–H3、官方立绘、原神群像等按用户要求使用，快手/米哈游底部水印已通过裁切从 banner 成品去除；原图留在设计参考目录。
 - 旧 `HomeHero.astro`、旧 `Hero` 页面操作逻辑、旧 `chixiao-mobile`、`screenshots/legacy-hero/` 是历史存档；不在默认首页，不代表当前功能。不要为了简洁随意删它们，也不要把它们当成“新首页正在使用”的证据。
-- 评论系统未实现；在线后台/登录/访问统计未实现；B 站动态/直播实时推送未实现；B 站列表匿名接口可能风控；GitHub Actions 的 B 站同步 commit 不会自动触发 deploy（见 §13）。文章页没有分页、没有独立站内图片优化服务（普通 img）。
+- 评论（giscus）**已启用**（参数已填，本地实测正常；线上待推送后验证）；留言箱（Twikoo）**待部署**——后端没部署前页面显示部署指引占位，把 envId 填入 `src/data/comments.ts` 重新构建即启用（见 §6.2）。giscus 数据存 GitHub Discussions、Twikoo 数据存其自部署后端，均不在本仓库；第三方 CDN（giscus.app / jsdelivr）可用性不受本站控制。在线后台/登录/访问统计未实现；B 站动态/直播实时推送未实现；B 站列表匿名接口可能风控；GitHub Actions 的 B 站同步 commit 不会自动触发 deploy（见 §13）。文章页没有分页、没有独立站内图片优化服务（普通 img）。
 - 关于/友链/示例文章仍是初版或 demo 内容（README 也标注）；上线前需要用户决定是否替换。示例标题/摘要/统计数字会随内容变动。
 - 站点所有内部资源和路由用根绝对路径。当前部署域名为根路径才工作；不能直接换到 GitHub 项目子路径。换域名/仓库名要全局改（见 §15）。
 - `src/styles/global.css` 是大的历史累加文件，有旧 hero 与新首页两套样式并存；新增改样式时注意选择器优先级/媒体查询顺序，不要大范围重构而无视觉回归。
@@ -526,6 +547,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 | 日期 | 核对内容 | 版本/提交 |
 | --- | --- | --- |
+| 2026-12-28 | 新增第 2 版交互：Banner 自动轮播（9s、悬停暂停、reduced-motion 关闭）、今日花签彩蛋（确定性每日一签）、giscus 文章评论（中英文、明暗换肤）、留言箱 `/guestbook/` + `/en/guestbook/`（Twikoo）；新增 `src/data/comments.ts` 统一配置、`PostComments.astro`、留言箱页面、Header「留言」导航；同步更新 §2 / §6 / §6.2 / §7.1 / §7.2 / §10 / §17 / §19 | 第 2 版（`v2`，已完成本地验收，待提交推送） |
 | 2026-12-28 | 补充 §21「每次同步提交到 GitHub 的检查清单」：推送前提醒用户开启 VPN、同步更新 `log.md` / `states.json`（只保留最终状态）、版本号与 tag 对齐、镜像同步与部署验证；修正 §3/§16 的 tag 描述 | 文档更新（`v1` 之后） |
 | 2026-12-28 | 新增中英文界面切换：`/en/` 路由、`src/i18n/ui.ts` 字典、顶栏/抽屉语言入口、`lang` prop、hreflang、英文横幅文案、英文页面验收结果与已知限制 | 第 1 版（`v1`），功能提交 `6227059`，已推送并部署上线 |
 | 2026-12-28 | 初始建立维护指南：项目结构、新首页、10 张 banner、作者侧栏/头像动效、个人兴趣栏、素材管线、B站同步、GitHub Pages 部署、Git/代理注意事项、验收结果 | `v0` 后的文档提交 |

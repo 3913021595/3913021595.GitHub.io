@@ -3,8 +3,8 @@
     "name": "绯夜花信",
     "englishName": "FEIYE HUAXIN",
     "status": "completed",
-    "version": "第 1 版",
-    "tag": "v1",
+    "version": "第 2 版",
+    "tag": "v2",
     "completedAt": "2026-12-28",
     "author": "容易出覅吃",
     "bio": "大二菜鸟ACMer",
@@ -18,27 +18,32 @@
     "online": true,
     "lastCheckedStatus": 200,
     "languages": ["zh", "en"],
-    "englishUrl": "https://3913021595.github.io/en/"
+    "englishUrl": "https://3913021595.github.io/en/",
+    "onlineVersion": "第 1 版（v1）；第 2 版待推送部署"
   },
   "repository": {
     "url": "https://github.com/3913021595/3913021595.GitHub.io",
     "branch": "main",
-    "codeCommit": "62270591c0a2f2692d176298b606312368bf62a9",
-    "codeCommitMessage": "feat: 新增中英文界面切换（/en/ 路由与语言切换按钮）",
-    "workingTree": "clean"
+    "codeCommit": "df4588a2bdbedae46b5f3d1f86c29f184098b4e3",
+    "codeCommitMessage": "feat: 新增 Banner 自动轮播、今日花签彩蛋、giscus 文章评论与留言箱（Twikoo）",
+    "workingTree": "clean（文档提交后；推送前状态）"
   },
   "delivered": [
-    "首页：顶部导航、可切换背景横幅、作者名片、置顶文章与文章列表、B 站公开动态区",
-    "10 张可切换背景横幅：4 张原创场景 + 6 张用户提供插画",
-    "作者名片：头像点击摇摆、社交链接、文章/分类/标签实时统计",
+    "首页：顶部导航（含「留言」入口）、可切换背景横幅（9 秒自动轮播）、作者名片、置顶文章与文章列表、B 站公开动态区",
+    "10 张可切换背景横幅：4 张原创场景 + 6 张用户提供插画；自动轮播悬停暂停、reduced-motion 关闭",
+    "今日花签彩蛋：点击头像翻出每日一签（确定性散列，一天一签；中英各 14 支签文）",
+    "作者名片：头像点击摇摆 + 花签、社交链接、文章/分类/标签实时统计",
     "个人兴趣栏：原神 UID 349334483、LV 55；暗区突围 UID 12816463725、LV 30",
     "亮色/暗色主题、Canvas 花瓣雨、桌面与手机响应式布局",
     "5 篇示例文章，3 个分类，13 个标签",
     "Markdown 文章、代码高亮与复制、KaTeX 公式、自动目录、分类、标签、归档、全文搜索、RSS",
+    "giscus 文章评论（已启用：中英文文章页真实加载，随明暗主题换肤，数据存 GitHub Discussions）",
+    "留言箱 /guestbook/ 与 /en/guestbook/（Twikoo：笔名 + 邮箱留言，后台记录内容/时间/IP，仅站长可见；参数未填时显示部署指引占位）",
+    "评论/留言统一配置 src/data/comments.ts（填参数重新构建即启用，无需改组件）",
     "B 站公开资料与投稿快照（UID 3546934027488030）",
     "GitHub Actions：GitHub Pages 自动部署与 B 站定时同步",
-    "中英文界面切换：中文默认在根路径，英文在 /en/ 前缀下；顶栏 EN/中文 按钮与移动抽屉语言入口；导航、页脚、搜索提示、文章元信息、关于/友链/B站/404 等界面英文；英文横幅标题/标签与作者英文简介；hreflang 交替链接（文章正文保持中文并显示「中文」标记）",
-    "维护文档 AGENTS.md（含多语言说明）、README.md、log.md、states.json"
+    "中英文界面切换：中文默认在根路径，英文在 /en/ 前缀下；顶栏 EN/中文 按钮与移动抽屉语言入口；导航、页脚、搜索提示、文章元信息、关于/友链/B站/留言箱/404 等界面英文；英文横幅文案；hreflang 交替链接（文章正文保持中文并显示「中文」标记）",
+    "维护文档 AGENTS.md（含多语言与评论/留言说明）、README.md、log.md、states.json"
   ],
   "i18n": {
     "defaultLang": "zh",
@@ -57,61 +62,45 @@
       "/en/tags/",
       "/en/tags/<tag>/",
       "/en/bilibili/",
+      "/en/guestbook/",
       "/en/friends/",
       "/en/about/"
     ]
   },
+  "comments": {
+    "article": "giscus（GitHub Discussions 承载，随明暗主题换肤）",
+    "guestbook": "Twikoo（自部署后端；记录笔名、邮箱、时间与 IP，IP 仅站长可见）",
+    "configFile": "src/data/comments.ts",
+    "enabled": "giscus 已启用（repoId R_kgDOWkXNdA / categoryId DIC_kwDOWkXNdM4DOkWC，本地实测加载正常）；Twikoo 待部署",
+    "pendingSetup": [
+      "Twikoo：部署后端（如 Vercel + MongoDB Atlas），把后端地址填入 twikooConfig.envId",
+      "Twikoo 填好后重新构建即自动启用；启用前留言箱显示部署指引占位"
+    ]
+  },
   "verification": {
     "astroCheck": "0 errors, 0 warnings, 0 hints",
-    "astroCheckFiles": 48,
-    "builtPages": 60,
+    "astroCheckFiles": 52,
+    "builtPages": 62,
     "pagefind": {
       "pages": 5,
       "words": 2022
     },
-    "internalLinks": {
-      "checked": 2332,
-      "broken": 0,
-      "missingAnchors": 0
-    },
-    "languageToggle": {
-      "checkedPages": 60,
-      "brokenTargets": 0
-    },
-    "assets": {
-      "banners": 10,
-      "gameIcons": 2
-    },
-    "distSizeMB": 6.12,
-    "browserChecked": [
-      "亮色主题",
-      "暗色主题",
-      "桌面布局",
-      "手机布局",
-      "横幅切换",
-      "头像摇摆",
-      "个人兴趣栏",
-      "B 站区",
-      "英文首页（桌面约 1680×1003）",
-      "英文首页（窄窗口约 754×911）",
-      "英文移动抽屉菜单与语言入口",
-      "英文文章页 /en/posts/linear-sieve/",
-      "英文文章列表 /en/posts/",
-      "英文关于页 /en/about/",
-      "语言按钮同页互跳：/en/posts/linear-sieve/ ↔ /posts/linear-sieve/"
+    "v2BrowserChecked": [
+      "banner 自动轮播：无操作 20 秒计数 01→03、标题同步（9 秒间隔）",
+      "今日花签：点击头像出现浮动卡片（签文 + 摇摆），9 秒自动消失",
+      "留言箱 /guestbook/：给作者的话、亲爱的访客引导、Twikoo 占位、导航「留言」入口",
+      "文章页评论区：giscus iframe 真实加载（giscus.app/zh-CN/widget），「0 条评论 / 使用 GitHub 登录」空状态",
+      "giscus 明暗换肤：点击 #tone-toggle 后 iframe 在浅色/深色间切换正常",
+      "中英留言箱语言切换目标 /guestbook/ ↔ /en/guestbook/ 均存在"
     ],
-    "onlineChecked": [
-      "首页 HTTP 200",
-      "英文首页 /en/ HTTP 200",
-      "首页包含 EN 语言切换链接",
-      "英文首页为英文界面（Pinned Posts / 中文切换链接 / 英文横幅）",
-      "横幅图片 200",
-      "游戏图标 200",
-      "Pagefind 资源 200",
-      "文章详情页 200"
-    ],
+    "previousRun": {
+      "internalLinks": { "checked": 2332, "broken": 0, "missingAnchors": 0 },
+      "languageToggle": { "checkedPages": 60, "brokenTargets": 0 },
+      "distSizeMB": 6.12
+    },
     "notChecked": [
-      "真实手机 / 430px 视口下的英文页"
+      "真实手机 / 430px 视口下的英文页",
+      "Twikoo 留言组件的真实加载（后端部署后复测；当前为占位，属预期）"
     ]
   },
   "documents": {
@@ -124,10 +113,14 @@
     "changelog": "log.md",
     "state": "states.json"
   },
-  "pending": [],
+  "pending": [
+    "提交并推送第 2 版（推送前提醒用户开启 VPN），打 annotated tag v2，部署后线上验证（含 giscus 线上加载）",
+    "Twikoo 后端部署与 envId 填入（见 comments.pendingSetup）"
+  ],
   "notes": [
     "英文版只翻译界面，不翻译文章正文、分类名与标签名；英文文章页不进入 Pagefind 索引，英文界面搜索返回中文文章结果。",
-    "若用户要求整篇文章英文，需要另做译文内容方案。",
+    "评论与留言箱为「先上线占位、后补参数」：参数在 src/data/comments.ts，填好后重新构建即启用，无需改组件。",
+    "giscus 数据存 GitHub Discussions、Twikoo 数据存其自部署后端，均不在本仓库；第三方账号与密钥不要写进仓库。",
     "真实手机 / 430px 视口下的英文页尚未单独验收。",
     "示例文章和部分文案为占位内容，后续可替换。",
     "横幅插画、角色与游戏图标版权归原权利人，公开使用前需确认授权。"
