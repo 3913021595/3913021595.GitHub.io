@@ -3,8 +3,8 @@
     "name": "绯夜花信",
     "englishName": "FEIYE HUAXIN",
     "status": "completed",
-    "version": "第 0 版",
-    "tag": "v0",
+    "version": "第 1 版",
+    "tag": "v1",
     "completedAt": "2026-12-28",
     "author": "容易出覅吃",
     "bio": "大二菜鸟ACMer",
@@ -16,14 +16,15 @@
     "platform": "GitHub Pages",
     "httpsForced": true,
     "online": true,
-    "lastCheckedStatus": 200
+    "lastCheckedStatus": 200,
+    "languages": ["zh", "en"],
+    "englishUrl": "https://3913021595.github.io/en/"
   },
   "repository": {
     "url": "https://github.com/3913021595/3913021595.GitHub.io",
     "branch": "main",
-    "releaseCommit": "46f07800e935d0b15828015be7c0b1fd6b3ed756",
-    "latestCommit": "e459bad",
-    "latestCommitMessage": "docs: 编写 AGENTS.md 维护指南",
+    "codeCommit": "62270591c0a2f2692d176298b606312368bf62a9",
+    "codeCommitMessage": "feat: 新增中英文界面切换（/en/ 路由与语言切换按钮）",
     "workingTree": "clean"
   },
   "delivered": [
@@ -36,25 +37,52 @@
     "Markdown 文章、代码高亮与复制、KaTeX 公式、自动目录、分类、标签、归档、全文搜索、RSS",
     "B 站公开资料与投稿快照（UID 3546934027488030）",
     "GitHub Actions：GitHub Pages 自动部署与 B 站定时同步",
-    "维护文档 AGENTS.md（20 章）与 README"
+    "中英文界面切换：中文默认在根路径，英文在 /en/ 前缀下；顶栏 EN/中文 按钮与移动抽屉语言入口；导航、页脚、搜索提示、文章元信息、关于/友链/B站/404 等界面英文；英文横幅标题/标签与作者英文简介；hreflang 交替链接（文章正文保持中文并显示「中文」标记）",
+    "维护文档 AGENTS.md（含多语言说明）、README.md、log.md、states.json"
   ],
+  "i18n": {
+    "defaultLang": "zh",
+    "languages": ["zh", "en"],
+    "englishPrefix": "/en/",
+    "uiDictionary": "src/i18n/ui.ts",
+    "articleContentTranslated": false,
+    "searchIndexLanguages": ["zh"],
+    "routes": [
+      "/en/",
+      "/en/posts/",
+      "/en/posts/<slug>/",
+      "/en/archives/",
+      "/en/categories/",
+      "/en/categories/<category>/",
+      "/en/tags/",
+      "/en/tags/<tag>/",
+      "/en/bilibili/",
+      "/en/friends/",
+      "/en/about/"
+    ]
+  },
   "verification": {
     "astroCheck": "0 errors, 0 warnings, 0 hints",
-    "builtPages": 30,
+    "astroCheckFiles": 48,
+    "builtPages": 60,
     "pagefind": {
       "pages": 5,
       "words": 2022
     },
     "internalLinks": {
-      "checked": 1057,
+      "checked": 2332,
       "broken": 0,
       "missingAnchors": 0
+    },
+    "languageToggle": {
+      "checkedPages": 60,
+      "brokenTargets": 0
     },
     "assets": {
       "banners": 10,
       "gameIcons": 2
     },
-    "distSizeMB": 5.48,
+    "distSizeMB": 6.12,
     "browserChecked": [
       "亮色主题",
       "暗色主题",
@@ -63,27 +91,45 @@
       "横幅切换",
       "头像摇摆",
       "个人兴趣栏",
-      "B 站区"
+      "B 站区",
+      "英文首页（桌面约 1680×1003）",
+      "英文首页（窄窗口约 754×911）",
+      "英文移动抽屉菜单与语言入口",
+      "英文文章页 /en/posts/linear-sieve/",
+      "英文文章列表 /en/posts/",
+      "英文关于页 /en/about/",
+      "语言按钮同页互跳：/en/posts/linear-sieve/ ↔ /posts/linear-sieve/"
     ],
     "onlineChecked": [
       "首页 HTTP 200",
+      "英文首页 /en/ HTTP 200",
+      "首页包含 EN 语言切换链接",
+      "英文首页为英文界面（Pinned Posts / 中文切换链接 / 英文横幅）",
       "横幅图片 200",
       "游戏图标 200",
       "Pagefind 资源 200",
       "文章详情页 200"
+    ],
+    "notChecked": [
+      "真实手机 / 430px 视口下的英文页"
     ]
   },
   "documents": {
     "agents": [
       "Git/AGENTS.md",
-      "feiye-blog/AGENTS.md"
+      "feiye-blog/AGENTS.md",
+      ".agent/AGENTS.md"
     ],
-    "readme": "README.md"
+    "readme": "README.md",
+    "changelog": "log.md",
+    "state": "states.json"
   },
   "pending": [],
   "notes": [
+    "英文版只翻译界面，不翻译文章正文、分类名与标签名；英文文章页不进入 Pagefind 索引，英文界面搜索返回中文文章结果。",
+    "若用户要求整篇文章英文，需要另做译文内容方案。",
+    "真实手机 / 430px 视口下的英文页尚未单独验收。",
     "示例文章和部分文案为占位内容，后续可替换。",
-    "横幅插画、角色与游戏图标版权归原权利人，公开使用前需确认授权。",
-    "本地 Git 推送依赖 VPN/代理（127.0.0.1:12450）；GitHub Actions 在云端运行，不依赖本地 VPN。"
+    "横幅插画、角色与游戏图标版权归原权利人，公开使用前需确认授权。"
   ]
 }
