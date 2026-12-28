@@ -131,7 +131,7 @@ npm run sync:bili  # 手动同步 B 站公开快照
 - 英文页面文件在 `src/pages/en/**`（对应中文页面的英文复制，复用同一批内容与组件）。新增页面或路由时必须同时补中文与英文版本，并回来更新本节。
 - 英文文章页 `src/pages/en/posts/[slug].astro` **不传 `indexable`**，因此 Pagefind 只索引中文文章页；英文界面里搜索仍检索中文内容，结果会跳到中文文章页。不要把英文文章页设为 `indexable`，否则搜索会出现重复结果。
 - 英文横幅标题 / 标签 / alt 在 `bannerTranslationsEn`（按 banner id 映射），作者英文简介与属地在 `src/data/site.ts` 的 `bioEn` / `locationEn`，友链可选英文介绍 `descriptionEn`（缺省回退中文）。英文界面标题在 `html[lang="en"]` 下改用 Georgia 衬线；英文导航较长，≤1120px 就收起主导航进抽屉（中文仍是 ≤900px）。
-- 当前状态：英文版已在本地构建并验收（见 §17）；线上是否已部署以 GitHub Actions 为准，未推送前线上仍是旧版。
+- 当前状态：已推送 `main`（提交 `6227059`）并由 GitHub Pages 部署上线；线上 `/` 已含 `EN` 语言按钮，`/en/` 返回 200 且为英文界面（见 §17）。
 
 ## 7. 首页结构与交互（重点）
 
@@ -446,6 +446,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 - `npm run build` 通过：最近产出 60 个静态 HTML 页面（中文 30 + 英文 30）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
 - 站内链接/资源检查（Python 一次性脚本，解析 `dist` 全部 HTML 的 `href` / `src`）上次结果：2332 条站内链接 0 broken；60 个页面的 `.lang-toggle` 目标全部存在（中文 ↔ 英文对应页面）。`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源/路由后重新查。
 - 英文版验收：`/en/` 在 Chrome 桌面宽度（约 1680×1003）与窄窗口（约 754×911）下实际打开：英文导航、横幅英文标题/标签（如 Hu Tao · Lounging）、`中文` 切换按钮、移动抽屉（英文菜单 + 底部语言入口）正常；`/en/posts/linear-sieve/` 的界面英文、日期与字数格式英文、正文中文并带「中文」标记；`/en/about/`、`/en/posts/` 正常。已在 `/en/posts/linear-sieve/` 点语言按钮跳回 `/posts/linear-sieve/`，中文页显示 `EN` 按钮。**尚未**用真实手机/430px 视口复测英文页（本机无头截图被沙箱拦截），改移动端样式后请补测。
+- 线上验证（推送后）：`https://3913021595.github.io/` 首页含 `EN` 语言切换链接；`https://3913021595.github.io/en/` 返回 HTTP 200，标题英文，出现 `Pinned Posts`、`中文` 切换链接与英文横幅（Moonlit Blossoms），文章正文仍为中文并带「中文」标记。若浏览器仍显示旧版，先强刷（Ctrl+F5）。
 - 首页构建产物应包含：`data-banner-host`、`banner-dot`、`assets/banners/*.webp`；`容易出覅吃`、`大二菜鸟ACMer`、`3913021595@qq.com`、`IP 属地 · 辽宁`、`UID <b>349334483`、`UID <b>12816463725`、`assets/games/genshin.webp`、`assets/games/arena-breakout.webp`、`个人兴趣`。
 
 浏览器人工验收（Chrome，通过 Computer Use；截图见 `screenshots/`）：
@@ -523,5 +524,5 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 | 日期 | 核对内容 | 版本/提交 |
 | --- | --- | --- |
-| 2026-12-28 | 新增中英文界面切换：`/en/` 路由、`src/i18n/ui.ts` 字典、顶栏/抽屉语言入口、`lang` prop、hreflang、英文横幅文案、英文页面验收结果与已知限制 | 本地改动，未发布 |
+| 2026-12-28 | 新增中英文界面切换：`/en/` 路由、`src/i18n/ui.ts` 字典、顶栏/抽屉语言入口、`lang` prop、hreflang、英文横幅文案、英文页面验收结果与已知限制 | 提交 `6227059`，推送 main 并部署上线 |
 | 2026-12-28 | 初始建立维护指南：项目结构、新首页、10 张 banner、作者侧栏/头像动效、个人兴趣栏、素材管线、B站同步、GitHub Pages 部署、Git/代理注意事项、验收结果 | `v0` 后的文档提交 |
