@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import { friends } from "../../data/friends";
+import bili from "../../data/bilibili.json";
+---
+<BaseLayout
+  title="Friends"
+  description="Feiye Huaxin's friend links and sources of inspiration. Say hi and swap links."
+  active="friends"
+  lang="en"
+>
+  <PageIntro
+    kicker="FRIENDS"
+    title="Sites on the same road"
+    description="The internet is vast; it is luck enough to find a few corners with the same scent. Here are the places that inspired this little site, plus empty chairs for future friends."
+  >
+    <a class="friend-hero-cta" href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">
+      Come chat with me on Bilibili
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"></path></svg>
+    </a>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="friend-grid">
+        {friends.map((friend) => (
+          <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer">
+            <span class="friend-avatar" aria-hidden="true">{friend.avatar}</span>
+            <span class="friend-text">
+              <strong>{friend.name}</strong>
+              <p>{friend.descriptionEn ?? friend.description}</p>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"></path></svg>
+          </a>
+        ))}
+      </div>
+      <p class="friend-note">
+        The friend wall is still being furnished. If you run a little site yourself and would like to trade links, leave a message on my Bilibili profile; you can also add it yourself in <code>src/data/friends.ts</code>. When swapping links, just tell me the site name, URL, and a one-line introduction.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

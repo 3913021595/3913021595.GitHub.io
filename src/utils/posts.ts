@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { localePath, type Lang } from "../i18n/ui";
 
 export type PostEntry = CollectionEntry<"posts">;
 
@@ -7,16 +8,16 @@ export function postSlug(post: Pick<PostEntry, "id">): string {
   return post.id.replace(/\.(md|mdx)$/i, "");
 }
 
-export function postUrl(post: Pick<PostEntry, "id">): string {
-  return `/posts/${postSlug(post)}/`;
+export function postUrl(post: Pick<PostEntry, "id">, lang: Lang = "zh"): string {
+  return localePath(`/posts/${postSlug(post)}/`, lang);
 }
 
-export function categoryUrl(name: string): string {
-  return `/categories/${encodeURIComponent(name)}/`;
+export function categoryUrl(name: string, lang: Lang = "zh"): string {
+  return localePath(`/categories/${encodeURIComponent(name)}/`, lang);
 }
 
-export function tagUrl(name: string): string {
-  return `/tags/${encodeURIComponent(name)}/`;
+export function tagUrl(name: string, lang: Lang = "zh"): string {
+  return localePath(`/tags/${encodeURIComponent(name)}/`, lang);
 }
 
 export function comparePosts(a: PostEntry, b: PostEntry): number {
@@ -30,12 +31,22 @@ export async function getPublishedPosts(): Promise<PostEntry[]> {
   return posts.sort(comparePosts);
 }
 
-export function formatDate(date: Date, style: "dot" | "long" | "iso" = "dot"): string {
+export function formatDate(date: Date, style: "dot" | "long" | "iso" = "dot", lang: Lang = "zh"): string {
   const y = date.getUTCFullYear();
   const m = date.getUTCMonth() + 1;
   const d = date.getUTCDate();
   if (style === "iso") return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  if (style === "long") return `${y} 年 ${m} 月 ${d} 日`;
+  if (style === "long") {
+    if (lang === "en") {
+      return new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+    }
+    return `${y} 年 ${m} 月 ${d} 日`;
+  }
   return `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")}`;
 }
 

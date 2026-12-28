@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageIntro from "../../../components/PageIntro.astro";
+import { getPublishedPosts, collectCategories, categoryUrl } from "../../../utils/posts";
+
+const posts = await getPublishedPosts();
+const categories = collectCategories(posts);
+const postWord = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+---
+<BaseLayout
+  title="Categories"
+  description="Browse posts on Feiye Huaxin by category: contest solutions, study notes, essays, and more."
+  active="categories"
+  lang="en"
+>
+  <PageIntro
+    kicker="CATEGORIES"
+    title="Read by category"
+    description="Putting each post back into its own drawer. Want to practise? Head for the solutions. Want to wander? Sit in the essays for a while."
+  >
+    <div class="page-meta"><span><span class="dot"></span>{categories.length} categories</span><span><span class="dot"></span>{posts.length} posts</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="taxonomy-grid">
+        {categories.map((cat) => (
+          <a class="tax-card" href={categoryUrl(cat.name, "en")}>
+            <span class="tax-symbol" aria-hidden="true">{cat.name.slice(0, 1)}</span>
+            <span>
+              <span class="tax-name">{cat.name}</span>
+              <span class="tax-count">{postWord(cat.count)} · Browse category</span>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

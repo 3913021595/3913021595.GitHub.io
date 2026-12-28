@@ -10,8 +10,10 @@ export const siteConfig = {
   author: {
     penName: "容易出覅吃",
     bio: "大二菜鸟ACMer",
+    bioEn: "Sophomore ACMer",
     email: "3913021595@qq.com",
     location: "辽宁",
+    locationEn: "Liaoning, China",
     avatar: "/assets/avatar-author.webp",
     avatarSmall: "/assets/avatar-author-256.webp",
     bilibiliUrl: bili.profile.spaceUrl,

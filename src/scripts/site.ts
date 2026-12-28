@@ -10,6 +10,47 @@ const pad2 = (value) => String(value).padStart(2, "0");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const body = document.body;
 const root = document.documentElement;
+const isEnglish = (root.getAttribute("lang") || "zh-CN").toLowerCase().startsWith("en");
+/* 界面动态文案：按 <html lang> 选择中/英文，其余内容（文章、横幅数据）由页面输出。 */
+const I18N = isEnglish
+  ? {
+      toneToLight: "Switch to light theme",
+      toneToDark: "Switch to dark theme",
+      currentBackground: "Current background: ",
+      currentTheme: "Current theme: ",
+      drawerOpen: "Open navigation menu",
+      drawerClose: "Close navigation menu",
+      searchHint: "Type a keyword to search post titles and content.",
+      searchSearching: "Searching…",
+      searchEmpty: "No matching posts found. Try another keyword.",
+      searchFound: (n) => `Found ${n} matching posts`,
+      searchNotReady: "The search index is not ready yet. Run npm run build first, then use npm run preview or the deployed site.",
+      searchUntitled: "Untitled post",
+      copyCode: "Copy code",
+      copyCodeAria: "Copy this code block",
+      copiedCode: "Copied ✓",
+      copyFailed: "Copy failed",
+      copiedMarkdown: "Copied Markdown ✓",
+    }
+  : {
+      toneToLight: "切换到亮色背景",
+      toneToDark: "切换到深色背景",
+      currentBackground: "当前背景：",
+      currentTheme: "当前主题：",
+      drawerOpen: "打开导航菜单",
+      drawerClose: "关闭导航菜单",
+      searchHint: "输入关键词，搜索站内文章标题与正文。",
+      searchSearching: "正在翻找桃花笺…",
+      searchEmpty: "没有找到相关的文章，换个关键词试试看。",
+      searchFound: (n) => `找到 ${n} 篇相关文章`,
+      searchNotReady: "搜索索引尚未就绪。请先执行 npm run build，再通过 npm run preview 或部署后的网站访问。",
+      searchUntitled: "未命名文章",
+      copyCode: "复制代码",
+      copyCodeAria: "复制这段代码",
+      copiedCode: "已复制 ✓",
+      copyFailed: "复制失败",
+      copiedMarkdown: "已复制 Markdown ✓",
+    };
 const isHome = Boolean($(".hero[data-home-hero]"));
 const mqNarrow = window.matchMedia("(max-width: 760px)");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -70,7 +111,7 @@ function updateChrome(scene) {
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", scene.tone === "light" ? "#f6ebd9" : "#0b0710");
   if (toneButton) {
-    const label = scene.tone === "light" ? "切换到深色背景" : "切换到亮色背景";
+    const label = scene.tone === "light" ? I18N.toneToDark : I18N.toneToLight;
     toneButton.setAttribute("aria-label", label);
     toneButton.title = label;
   }
@@ -106,7 +147,7 @@ function applyScene(index, { instant = false, persist = true } = {}) {
   if (persist) rememberScene(scene);
   updateSceneCaption(scene, index);
   const live = $("#scene-live");
-  if (live) live.textContent = `当前背景：${scene.name}`;
+  if (live) live.textContent = `${I18N.currentBackground}${scene.name}`;
 
   if (!layers[0] || !layers[1]) return;
   const incoming = layers[1 - activeLayer];
@@ -143,7 +184,7 @@ function chooseTheme(sceneId, { persist = true } = {}) {
   updateChrome(scene);
   if (persist) rememberScene(scene);
   const live = $("#scene-live");
-  if (live) live.textContent = `当前主题：${scene.name}`;
+  if (live) live.textContent = `${I18N.currentTheme}${scene.name}`;
 }
 
 if (isHome) {
@@ -390,7 +431,7 @@ function setDrawer(open) {
   drawer.hidden = !open;
   body.classList.toggle("drawer-open", open);
   menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
+  menuToggle.setAttribute("aria-label", open ? I18N.drawerClose : I18N.drawerOpen);
   if (open) {
     closeSearch();
     window.setTimeout(() => $("#drawer-close")?.focus(), 40);
@@ -451,7 +492,7 @@ function renderSearchResults(items) {
     link.href = item.url;
     const title = document.createElement("span");
     title.className = "search-result-title";
-    let titleText = item.meta?.title || "未命名文章";
+    let titleText = item.meta?.title || I18N.searchUntitled;
     titleText = titleText.replace(/\s*·\s*绯夜花信\s*$/, "");
     title.textContent = titleText;
     const excerpt = document.createElement("span");
@@ -470,28 +511,28 @@ async function runSearch(rawQuery) {
   const seq = ++searchSeq;
   if (!query) {
     clearResults();
-    setSearchMessage("输入关键词，搜索站内文章标题与正文。");
+    setSearchMessage(I18N.searchHint);
     return;
   }
   clearResults();
-  setSearchMessage("正在翻找桃花笺…");
+  setSearchMessage(I18N.searchSearching);
   try {
     const pf = await loadPagefind();
     const result = await pf.search(query);
     if (seq !== searchSeq) return;
     const top = result.results.slice(0, 6);
     if (!top.length) {
-      setSearchMessage("没有找到相关的文章，换个关键词试试看。");
+      setSearchMessage(I18N.searchEmpty);
       return;
     }
     const data = await Promise.all(top.map((entry) => entry.data()));
     if (seq !== searchSeq) return;
-    setSearchMessage(`找到 ${result.results.length} 篇相关文章`);
+    setSearchMessage(I18N.searchFound(result.results.length));
     renderSearchResults(data);
   } catch (error) {
     if (seq !== searchSeq) return;
     console.warn("[feiye] Pagefind is not available yet:", error);
-    setSearchMessage("搜索索引尚未就绪。请先执行 npm run build，再通过 npm run preview 或部署后的网站访问。");
+    setSearchMessage(I18N.searchNotReady);
   }
 }
 
@@ -601,22 +642,22 @@ $$(".prose pre").forEach((pre) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy-code";
-  button.textContent = "复制代码";
-  button.setAttribute("aria-label", "复制这段代码");
+  button.textContent = I18N.copyCode;
+  button.setAttribute("aria-label", I18N.copyCodeAria);
   button.addEventListener("click", async (event) => {
     event.preventDefault();
     event.stopPropagation();
     const code = pre.querySelector("code");
     const ok = await copyText(code ? code.innerText : pre.innerText);
     if (ok) {
-      button.textContent = "已复制 ✓";
+      button.textContent = I18N.copiedCode;
       button.classList.add("is-copied");
       window.setTimeout(() => {
-        button.textContent = "复制代码";
+        button.textContent = I18N.copyCode;
         button.classList.remove("is-copied");
       }, 1600);
     } else {
-      button.textContent = "复制失败";
+      button.textContent = I18N.copyFailed;
     }
   });
   pre.appendChild(button);
@@ -634,7 +675,7 @@ if (copyMarkdownBtn) {
     }
     const label = copyMarkdownBtn.querySelector("span") || copyMarkdownBtn;
     const ok = await copyText(source);
-    flashLabel(copyMarkdownBtn, label, ok ? "已复制 Markdown ✓" : "复制失败");
+    flashLabel(copyMarkdownBtn, label, ok ? I18N.copiedMarkdown : I18N.copyFailed);
   });
 }
 
@@ -746,7 +787,7 @@ function updateBannerCaption(item, index) {
     else dot.removeAttribute("aria-current");
   });
   const live = $("#banner-live");
-  if (live) live.textContent = `当前背景：${item.name}`;
+  if (live) live.textContent = `${I18N.currentBackground}${item.name}`;
 }
 
 function applyBanner(index, { instant = false, persist = true } = {}) {

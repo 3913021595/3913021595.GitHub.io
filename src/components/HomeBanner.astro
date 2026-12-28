@@ -1,6 +1,17 @@
 ---
-import { banners } from "../data/banners";
+import { banners as sourceBanners } from "../data/banners";
+import { bannerTranslationsEn, t, type Lang } from "../i18n/ui";
 
+interface Props {
+  lang?: Lang;
+}
+const { lang = "zh" } = Astro.props;
+const T = t(lang);
+// 英文页面使用英文标题/标签/alt；图片与 id 不变。
+const banners = sourceBanners.map((item) => {
+  const localized = lang === "en" ? bannerTranslationsEn[item.id] : undefined;
+  return localized ? { ...item, ...localized } : item;
+});
 const total = banners.length;
 const pad = (value: number) => String(value).padStart(2, "0");
 const initial = banners[0];
@@ -12,9 +23,9 @@ const data = JSON.stringify(banners).replace(/</g, "\\u003c");
   data-banner-host
   tabindex="0"
   aria-roledescription="carousel"
-  aria-label="可切换的首页背景图：点击图片或使用左右方向键切换"
+  aria-label={T.bannerAria}
 >
-  <div class="banner-viewport" id="banner-viewport" title="点击图片切换下一张">
+  <div class="banner-viewport" id="banner-viewport" title={T.bannerViewportTitle}>
     <img
       class="banner-img is-active"
       id="banner-layer-a"
@@ -43,16 +54,16 @@ const data = JSON.stringify(banners).replace(/</g, "\\u003c");
       <p class="banner-name" id="banner-name">{initial.name}</p>
     </div>
 
-    <span class="banner-counter" aria-hidden="true"><span>BANNER</span> <b id="banner-current">{pad(1)}</b> / {pad(total)}</span>
+    <span class="banner-counter" aria-hidden="true"><span>{T.bannerCounter}</span> <b id="banner-current">{pad(1)}</b> / {pad(total)}</span>
 
-    <button class="banner-arrow banner-arrow--prev" id="banner-prev" type="button" aria-label="上一张背景图">
+    <button class="banner-arrow banner-arrow--prev" id="banner-prev" type="button" aria-label={T.bannerPrev}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"></path></svg>
     </button>
-    <button class="banner-arrow banner-arrow--next" id="banner-next" type="button" aria-label="下一张背景图">
+    <button class="banner-arrow banner-arrow--next" id="banner-next" type="button" aria-label={T.bannerNext}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"></path></svg>
     </button>
 
-    <div class="banner-dots" role="group" aria-label="选择背景图">
+    <div class="banner-dots" role="group" aria-label={T.bannerDotsAria}>
       {banners.map((item, index) => (
         <button
           class:list={["banner-dot", { "is-active": index === 0 }]}
@@ -65,6 +76,6 @@ const data = JSON.stringify(banners).replace(/</g, "\\u003c");
       ))}
     </div>
   </div>
-  <p class="sr-only" id="banner-live" aria-live="polite">当前背景：{initial.name}</p>
+  <p class="sr-only" id="banner-live" aria-live="polite">{T.currentBackgroundPrefix}{initial.name}</p>
   <script type="application/json" id="banner-data" set:html={data}></script>
 </section>

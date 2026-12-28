@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageIntro from "../../../components/PageIntro.astro";
+import { getPublishedPosts, collectTags, tagUrl } from "../../../utils/posts";
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+const maxCount = Math.max(1, ...tags.map((t) => t.count));
+function weight(count: number) {
+  if (count >= Math.max(3, maxCount)) return 3;
+  if (count >= 2) return 2;
+  return 1;
+}
+---
+<BaseLayout
+  title="Tags"
+  description="Every tag on Feiye Huaxin: number theory, dynamic programming, binary search, C++, the blog itself, and more."
+  active="tags"
+  lang="en"
+>
+  <PageIntro
+    kicker="TAGS · INDEX"
+    title="A star map of words"
+    description="Every tag is a little star. Following the pull between them, one problem often leads to another."
+  >
+    <div class="page-meta"><span><span class="dot"></span>{tags.length} tags</span><span><span class="dot"></span>{posts.length} posts</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="tag-cloud">
+        {tags.map((tag) => (
+          <a class:list={["cloud-tag", `cloud-weight-${weight(tag.count)}`]} href={tagUrl(tag.name, "en")}>
+            #{tag.name} <small>{tag.count}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

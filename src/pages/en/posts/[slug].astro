@@ -1,0 +1,179 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PostCard from "../../../components/PostCard.astro";
+import {
+  categoryUrl,
+  formatDate,
+  getPublishedPosts,
+  postSlug,
+  postUrl,
+  readingStats,
+  relatedPosts,
+  tagUrl,
+  type PostEntry,
+} from "../../../utils/posts";
+import { localePath, t } from "../../../i18n/ui";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post } }));
+}
+
+interface Props {
+  post: PostEntry;
+}
+const { post } = Astro.props;
+const T = t("en");
+const lang = "en" as const;
+const { Content, headings } = await render(post);
+const { data } = post;
+const allPosts = await getPublishedPosts();
+const chronological = [...allPosts].sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
+const index = chronological.findIndex((p) => p.id === post.id);
+const newer = index > 0 ? chronological[index - 1] : null;
+const older = index < chronological.length - 1 ? chronological[index + 1] : null;
+const related = relatedPosts(post, allPosts, 2);
+const stats = readingStats(post.body ?? "");
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const rawMarkdown = JSON.stringify(post.body ?? "").replace(/</g, "\\u003c");
+const updatedAt = data.updatedAt ?? data.publishedAt;
+const showUpdated = updatedAt.getTime() !== data.publishedAt.getTime();
+const wordCount = stats.words.toLocaleString("en-US");
+---
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  active="posts"
+  image="/assets/chixiao.webp"
+  lang="en"
+>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <article class="post">
+    <header class="post-head">
+      <div class="post-head-inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href={localePath("/", lang)}>Home</a><span class="sep">/</span>
+          <a href={localePath("/posts/", lang)}>Posts</a><span class="sep">/</span>
+          <a href={categoryUrl(data.category, lang)}>{data.category}</a>
+        </nav>
+        <div class="post-labels">
+          <a class="note-category" href={categoryUrl(data.category, lang)}>{data.category}</a>
+          {data.pinned && <span class="note-pin">{T.pinnedBadge}</span>}
+          <span class="lang-badge" title={T.langBadgeTitle}>{T.langBadge}</span>
+        </div>
+        <h1 class="post-title" data-pagefind-meta="title">{data.title}</h1>
+        <p class="post-desc">{data.description}</p>
+        <div class="post-meta-row">
+          <div class="post-meta">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 9.5h17"></path></svg>
+              Posted <time datetime={formatDate(data.publishedAt, "iso")}>{formatDate(data.publishedAt, "long", lang)}</time>
+            </span>
+            {showUpdated && (
+              <span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4M4 4v4h4M4 13a8 8 0 0 0 14.7 4M20 20v-4h-4"></path></svg>
+                Updated <time datetime={formatDate(updatedAt, "iso")}>{formatDate(updatedAt, "long", lang)}</time>
+              </span>
+            )}
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19M8.5 13h7M8.5 16h5"></path></svg>
+              About {wordCount} words
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+              About {stats.minutes} min read
+            </span>
+          </div>
+          <button class="copy-md" id="copy-markdown" type="button" aria-label="Copy the Markdown source of this post">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="12" rx="2.3"></rect><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.2a2 2 0 0 0-2 2v9.2a2 2 0 0 0 2 2h2.3"></path></svg>
+            <span>Copy Markdown</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="post-body-wrap">
+      <div class="post-layout">
+        <div class="post-article">
+          {toc.length > 0 && (
+            <details class="mobile-toc">
+              <summary>ON THIS PAGE</summary>
+              <ol class="toc-list">
+                {toc.map((heading) => (
+                  <li class={`toc-depth-${heading.depth}`}>
+                    <a class="toc-link" href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          <footer class="post-tags" data-pagefind-ignore>
+            <span class="post-tags-label">TAGS</span>
+            {data.tags.map((tag) => <a class="tag-chip" href={tagUrl(tag, lang)}>#{tag}</a>)}
+          </footer>
+
+          <nav class="post-pager" aria-label="Post navigation" data-pagefind-ignore>
+            {newer ? (
+              <a class="pager-link" href={postUrl(newer, lang)}>
+                <span class="pager-label">← Newer post</span>
+                <span class="pager-title">{newer.data.title}</span>
+              </a>
+            ) : (
+              <span class="pager-link pager-empty" aria-hidden="true">
+                <span class="pager-label">← Newer post</span>
+                <span class="pager-title">You are at the newest post.</span>
+              </span>
+            )}
+            {older ? (
+              <a class="pager-link next" href={postUrl(older, lang)}>
+                <span class="pager-label">Older post →</span>
+                <span class="pager-title">{older.data.title}</span>
+              </a>
+            ) : (
+              <span class="pager-link next pager-empty" aria-hidden="true">
+                <span class="pager-label">Older post →</span>
+                <span class="pager-title">You have reached the last post.</span>
+              </span>
+            )}
+          </nav>
+
+          {related.length > 0 && (
+            <section class="related" aria-labelledby="related-title" data-pagefind-ignore>
+              <h2 class="related-title" id="related-title">You may also like</h2>
+              <div class="notes-grid related-grid">
+                {related.map((item) => <PostCard post={item} lang="en" />)}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside class="toc-desktop" aria-label="Table of contents" data-pagefind-ignore>
+          <p class="toc-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>
+            ON THIS PAGE
+          </p>
+          {toc.length > 0 ? (
+            <ol class="toc-list">
+              {toc.map((heading) => (
+                <li class={`toc-depth-${heading.depth}`}>
+                  <a class="toc-link" href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="toc-empty">This post has no subheadings. Just enjoy the read.</p>
+          )}
+        </aside>
+      </div>
+    </div>
+  </article>
+  <script type="application/json" id="markdown-source" set:html={rawMarkdown}></script>
+</BaseLayout>

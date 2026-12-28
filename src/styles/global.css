@@ -1568,3 +1568,64 @@
       .banner-name{font-size:25px}
       .banner-counter span:first-child{display:none}
     }
+
+    /* ── language switch / i18n ───────────────────────────────────── */
+    .lang-toggle{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:41px;height:41px;padding:0 10px;border-radius:999px;
+      color:var(--ink);background:transparent;border:1px solid transparent;
+      font:600 11px/1 var(--font-sans);letter-spacing:.06em;text-decoration:none;
+      white-space:nowrap;cursor:pointer;
+      transition:background .25s ease,border-color .25s ease,transform .25s ease;
+    }
+    .lang-toggle:hover{background:var(--glass-hover);border-color:var(--glass-border)}
+    .lang-toggle:active{transform:scale(.94)}
+    .drawer-lang{
+      display:inline-flex;align-self:flex-start;align-items:center;gap:8px;
+      margin-top:22px;padding:9px 15px;
+      border:1px solid var(--line);border-radius:999px;
+      color:var(--muted);font:600 11px/1 var(--font-sans);letter-spacing:.1em;
+      text-decoration:none;transition:color .22s ease,border-color .22s ease;
+    }
+    .drawer-lang:hover{color:var(--ink);border-color:var(--accent)}
+    .drawer-lang svg{width:15px;height:15px;flex:none}
+    .lang-badge{
+      display:inline-flex;align-items:center;
+      padding:2px 7px;border:1px solid var(--line);border-radius:999px;
+      color:var(--muted);background:transparent;
+      font-family:var(--font-sans);font-size:10px;font-weight:500;line-height:1.5;
+      letter-spacing:.08em;white-space:nowrap;
+    }
+    .story-meta .lang-badge{color:var(--home-muted);border-color:var(--home-line);gap:0}
+
+    /* English interface: Latin serif for headings makes long English titles easier to read */
+    html[lang="en"] .page-title,
+    html[lang="en"] .not-found-title,
+    html[lang="en"] .section-title,
+    html[lang="en"] .feed-heading h2,
+    html[lang="en"] .about-copy h2,
+    html[lang="en"] .related-title,
+    html[lang="en"] .banner-name,
+    html[lang="en"] .timeline-year{
+      font-family:Georgia,"Times New Roman",var(--font-serif),serif;
+    }
+    html[lang="en"] .page-title,
+    html[lang="en"] .not-found-title{letter-spacing:.005em}
+    html[lang="en"] .feed-heading h2{letter-spacing:.04em}
+    /* English nav labels are wider: fold the main nav into the drawer a little earlier */
+    @media (max-width:1120px){
+      html[lang="en"] .main-nav{display:none}
+      html[lang="en"] .menu-toggle{display:inline-flex}
+    }
+    @media (max-width:760px){
+      .lang-toggle{min-width:38px;height:38px;padding:0 8px;font-size:10.5px}
+    }
+    @media (max-width:420px){
+      .header-inner{gap:7px;padding:7px 8px 7px 11px}
+      .brand{gap:7px}
+      .brand-mark{width:28px;height:28px}
+      .brand-cn{font-size:18px;letter-spacing:.06em}
+      .header-tools{gap:0}
+      .icon-btn{width:35px;height:35px}
+      .lang-toggle{min-width:36px;height:35px;padding:0 6px;font-size:10px}
+    }

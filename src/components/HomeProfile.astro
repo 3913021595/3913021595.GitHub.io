@@ -1,33 +1,38 @@
 ---
 import { siteConfig } from "../data/site";
+import { fmt, localePath, t, type Lang } from "../i18n/ui";
 
 interface Props {
   postCount: number;
   categoryCount: number;
   tagCount: number;
+  lang?: Lang;
 }
-const { postCount, categoryCount, tagCount } = Astro.props;
+const { postCount, categoryCount, tagCount, lang = "zh" } = Astro.props;
+const T = t(lang);
 const { author } = siteConfig;
+const bio = lang === "en" ? author.bioEn : author.bio;
+const location = lang === "en" ? author.locationEn : author.location;
 
 const navItems = [
-  { label: "首页", href: "/", icon: "home", active: true },
-  { label: "时间轴", href: "/archives/", icon: "clock", active: false },
-  { label: "文章", href: "/posts/", icon: "feather", active: false },
-  { label: "友链", href: "/friends/", icon: "link", active: false },
-  { label: "关于", href: "/about/", icon: "user", active: false },
+  { label: T.navHome, href: localePath("/", lang), icon: "home", active: true },
+  { label: T.navTimeline, href: localePath("/archives/", lang), icon: "clock", active: false },
+  { label: T.navPosts, href: localePath("/posts/", lang), icon: "feather", active: false },
+  { label: T.navFriends, href: localePath("/friends/", lang), icon: "link", active: false },
+  { label: T.navAbout, href: localePath("/about/", lang), icon: "user", active: false },
 ];
 const gameInterests = [
-  { name: "原神", uid: "349334483", level: 55, icon: "/assets/games/genshin.webp" },
-  { name: "暗区突围", uid: "12816463725", level: 30, icon: "/assets/games/arena-breakout.webp" },
+  { name: "原神", nameEn: "Genshin Impact", uid: "349334483", level: 55, icon: "/assets/games/genshin.webp" },
+  { name: "暗区突围", nameEn: "Arena Breakout", uid: "12816463725", level: 30, icon: "/assets/games/arena-breakout.webp" },
 ];
 ---
-<aside class="profile-panel" aria-label="博主资料与站点导航">
+<aside class="profile-panel" aria-label={T.profileAria}>
   <button
     class="avatar-button"
     id="avatar-button"
     type="button"
-    title="点一下头像，让我晃晃～"
-    aria-label="点击头像，触发左右摇摆动效"
+    title={T.avatarTitle}
+    aria-label={T.avatarAria}
   >
     <span class="avatar-halo" aria-hidden="true"></span>
     <span class="avatar-inner">
@@ -35,7 +40,7 @@ const gameInterests = [
         src={author.avatar}
         width="640"
         height="640"
-        alt={`${author.penName} 的头像`}
+        alt={fmt(T.avatarAlt, { name: author.penName })}
         draggable="false"
         decoding="async"
       />
@@ -44,20 +49,20 @@ const gameInterests = [
   </button>
 
   <h1 class="profile-name">{author.penName}</h1>
-  <p class="profile-bio">{author.bio}</p>
+  <p class="profile-bio">{bio}</p>
   <p class="profile-ip">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.95 7-12a7 7 0 1 0-14 0c0 6.05 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.45"></circle></svg>
-    IP 属地 · {author.location}
+    {fmt(T.ipLabel, { location })}
   </p>
 
-  <div class="profile-social" aria-label="联系与订阅">
+  <div class="profile-social" aria-label={T.socialAria}>
     <a
       class="social-link social-bili"
       href={author.bilibiliUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="B 站个人主页"
-      title="B 站个人主页"
+      aria-label={T.biliProfileAria}
+      title={T.biliProfileAria}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="6.2" width="18" height="13" rx="3.7"></rect>
@@ -68,15 +73,15 @@ const gameInterests = [
     <a
       class="social-link social-mail"
       href={`mailto:${author.email}`}
-      aria-label={`发送邮件至 ${author.email}`}
-      title={`邮箱：${author.email}`}
+      aria-label={fmt(T.mailAria, { email: author.email })}
+      title={fmt(T.mailTitle, { email: author.email })}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="5.2" width="18" height="13.6" rx="2.6"></rect>
         <path d="m4 7.2 8 6.2 8-6.2"></path>
       </svg>
     </a>
-    <a class="social-link social-rss" href="/rss.xml" aria-label="RSS 订阅" title="RSS 订阅">
+    <a class="social-link social-rss" href="/rss.xml" aria-label={T.rssAria} title={T.rssAria}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" aria-hidden="true">
         <path d="M5 11.2a7.8 7.8 0 0 1 7.8 7.8M5 5.8A13.2 13.2 0 0 1 18.2 19"></path>
         <circle cx="5.6" cy="18.4" r="1.65" fill="currentColor" stroke="none"></circle>
@@ -84,24 +89,24 @@ const gameInterests = [
     </a>
   </div>
 
-  <div class="profile-stats" aria-label="站点统计">
-    <a href="/posts/" title="全部文章">
+  <div class="profile-stats" aria-label={T.statsAria}>
+    <a href={localePath("/posts/", lang)} title={T.statAllPostsTitle}>
       <strong>{postCount}</strong>
-      <span>文章</span>
+      <span>{T.statPosts}</span>
     </a>
-    <a href="/categories/" title="全部分类">
+    <a href={localePath("/categories/", lang)} title={T.statAllCategoriesTitle}>
       <strong>{categoryCount}</strong>
-      <span>分类</span>
+      <span>{T.statCategories}</span>
     </a>
-    <a href="/tags/" title="全部标签">
+    <a href={localePath("/tags/", lang)} title={T.statAllTagsTitle}>
       <strong>{tagCount}</strong>
-      <span>标签</span>
+      <span>{T.statTags}</span>
     </a>
   </div>
 
   <div class="profile-divider" aria-hidden="true"></div>
 
-  <nav class="profile-nav" aria-label="主页导航">
+  <nav class="profile-nav" aria-label={T.profileNavAria}>
     {navItems.map((item) => (
       <a class:list={[{ "is-active": item.active }]} href={item.href} aria-current={item.active ? "page" : undefined}>
         {item.icon === "home" && (
@@ -124,24 +129,27 @@ const gameInterests = [
     ))}
   </nav>
 
-  <section class="profile-interests" aria-labelledby="interest-heading">
+  <section class="profile-interests" aria-labelledby="interest-heading" aria-label={T.interestsAria}>
     <h2 class="interest-heading" id="interest-heading">
       <span class="interest-star" aria-hidden="true">✦</span>
-      个人兴趣
-      <small>GAME LIFE</small>
+      {T.interestsHeading}
+      <small>{T.interestsSmall}</small>
     </h2>
     <ul class="game-list">
-      {gameInterests.map((game) => (
-        <li class="game-item" title={game.name}>
-          <img class="game-icon" src={game.icon} alt={`${game.name} 游戏图标`} width="48" height="48" loading="lazy" decoding="async" />
-          <span class="game-meta">
-            <span class="game-uid">UID <b>{game.uid}</b></span>
-            <span class="game-level"><em>LV</em><strong>{game.level}</strong></span>
-          </span>
-        </li>
-      ))}
+      {gameInterests.map((game) => {
+        const gameName = lang === "en" ? game.nameEn : game.name;
+        return (
+          <li class="game-item" title={gameName}>
+            <img class="game-icon" src={game.icon} alt={fmt(T.gameIconAlt, { name: gameName })} width="48" height="48" loading="lazy" decoding="async" />
+            <span class="game-meta">
+              <span class="game-uid">UID <b>{game.uid}</b></span>
+              <span class="game-level"><em>LV</em><strong>{game.level}</strong></span>
+            </span>
+          </li>
+        );
+      })}
     </ul>
   </section>
 
-  <p class="profile-hint"><span aria-hidden="true">✦</span> 点一下头像，让她晃晃</p>
+  <p class="profile-hint"><span aria-hidden="true">✦</span> {T.profileHint}</p>
 </aside>

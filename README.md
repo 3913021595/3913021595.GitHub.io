@@ -37,6 +37,7 @@ npm run preview    # 本地预览构建结果，建议用这个测试搜索
 - **B 站**：公开头像、昵称、签名、等级、粉丝 / 关注 / 投稿数；最新视频封面、标题、时长、发布日期、播放量；跳转原视频与 B 站主页。
 - **独立页面**：关于、友链、B 站连接页、自定义 404。
 - **SEO**：RSS、Sitemap、robots.txt、canonical、Open Graph / Twitter 卡片、Favicon。
+- **多语言界面**：中文默认在根路径；英文版在 `/en/` 前缀下（`/en/`、`/en/posts/`、`/en/about/` 等），顶栏与移动抽屉提供 `EN / 中文` 同页切换。界面文案集中在 `src/i18n/ui.ts`；文章正文、分类名、标签名仍为中文，英文列表与文章页会显示「中文」标记，文章正文目前没有自动翻译。
 
 ### 实机截图
 
@@ -209,8 +210,9 @@ feiye-blog/
 │  ├─ data/site.ts            # 作者资料配置
 │  ├─ data/bilibili.json      # B 站快照
 │  ├─ data/friends.ts
+│  ├─ i18n/ui.ts              # 中英文界面文案字典与语言切换辅助函数
 │  ├─ layouts/BaseLayout.astro
-│  ├─ pages/                  # 首页、文章、分类、标签、归档、B站、友链、关于、404、RSS
+│  ├─ pages/                  # 中文页面（根路径）+ en/ 下的英文页面 + RSS
 │  ├─ scripts/site.ts
 │  ├─ styles/global.css
 │  ├─ utils/posts.ts

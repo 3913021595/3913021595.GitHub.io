@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HomeBanner from "../../components/HomeBanner.astro";
+import HomeProfile from "../../components/HomeProfile.astro";
+import HomeFeed from "../../components/HomeFeed.astro";
+import BilibiliSection from "../../components/BilibiliSection.astro";
+import { collectCategories, collectTags, getPublishedPosts } from "../../utils/posts";
+import { siteConfig } from "../../data/site";
+import { fmt, t } from "../../i18n/ui";
+
+const lang = "en" as const;
+const T = t(lang);
+const posts = await getPublishedPosts();
+const categories = collectCategories(posts);
+const tags = collectTags(posts);
+const { author } = siteConfig;
+const values = { penName: author.penName, bio: author.bioEn, location: author.locationEn };
+const title = fmt(T.homeTitle, values);
+const description = fmt(T.homeDescription, values);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  active="home"
+  isHome
+  image="/assets/avatar-author.webp"
+  lang="en"
+>
+  <section class="home-stage" id="top" data-petal-host aria-label={T.homeStageAria}>
+    <canvas id="petal-canvas" aria-hidden="true"></canvas>
+    <HomeBanner lang="en" />
+    <div class="home-layout">
+      <HomeProfile postCount={posts.length} categoryCount={categories.length} tagCount={tags.length} lang="en" />
+      <HomeFeed posts={posts} lang="en" />
+    </div>
+  </section>
+
+  <BilibiliSection lang="en" />
+</BaseLayout>

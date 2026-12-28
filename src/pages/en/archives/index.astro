@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageIntro from "../../../components/PageIntro.astro";
+import { formatDate, getPublishedPosts, groupPostsByYear, postUrl } from "../../../utils/posts";
+
+const posts = await getPublishedPosts();
+const groups = groupPostsByYear(posts);
+const yearPhrase = `${groups.length} ${groups.length === 1 ? "year" : "years"}`;
+---
+<BaseLayout
+  title="Timeline"
+  description="Browse every post on Feiye Huaxin along the timeline."
+  active="archives"
+  lang="en"
+>
+  <PageIntro
+    kicker="ARCHIVE · TIMELINE"
+    title="Bookmarks in time"
+    description="Days fold into little bookmarks tucked between the things I have written. Looking back, I can see how far I have come."
+  >
+    <div class="page-meta"><span><span class="dot"></span>{posts.length} posts</span><span><span class="dot"></span>Across {yearPhrase}</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="archive-wrap">
+      {groups.map((group) => (
+        <section aria-labelledby={`year-${group.year}`}>
+          <h2 class="timeline-year" id={`year-${group.year}`}>
+            {group.year}<small>{group.posts.length} {group.posts.length === 1 ? "ENTRY" : "ENTRIES"}</small>
+          </h2>
+          <div class="timeline-list">
+            {group.posts.map((post) => (
+              <a class="timeline-item" href={postUrl(post, "en")}>
+                <time datetime={formatDate(post.data.publishedAt, "iso")}>{formatDate(post.data.publishedAt).slice(5)}</time>
+                <span class="timeline-item-title">{post.data.title}</span>
+                <span class="timeline-item-cat">{post.data.category}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

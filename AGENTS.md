@@ -60,6 +60,7 @@
 - 其他：`@astrojs/mdx@8.2.1`、`@astrojs/rss@4.0.20`、`@astrojs/sitemap@3.7.8`
 - 类型检查：`@astrojs/check@0.9.4` + `typescript@5.9.3`
 - 前端交互：原生 TypeScript（`src/scripts/site.ts`，文件头有 `// @ts-nocheck`）与原生 CSS，没有 React/Vue
+- 多语言：中文默认（根路径）+ 英文 `/en/` 前缀；界面文案集中在 `src/i18n/ui.ts`，组件通过 `lang` prop 取词；**文章正文不翻译**（详见 §6.1）
 - 设计生成（本地可选工具，不是站点依赖）：Python Pillow + numpy；Node `@resvg/resvg-js` 已装在 `feiye-blog-design/node_modules`
 
 注意：
@@ -119,6 +120,18 @@ npm run sync:bili  # 手动同步 B 站公开快照
 - 旧版沉浸式 hero 组件 `src/components/HomeHero.astro` **仍在仓库里但不再被首页引用**。它对应的 `.hero` CSS、`site.ts` 里的旧 `scenes/applyScene` 逻辑也作为存档保留。不要误以为当前首页仍然使用四场景 hero。
 - 没有 `/immersive/` 或 `/gallery/` 路由；原四张场景现在用来生成 banner、封面和设计存档。
 - `public/favicon.svg` 是站点图标；`BaseLayout.astro` 里引用了它。
+
+### 6.1 多语言（中文默认 + 英文 `/en/`）
+
+- 参照参考站 <https://anoth3r.top/en/> 的做法：英文版只翻译**界面**（导航、标题、按钮、说明、`aria-label` 等），文章正文、分类名、标签名、B 站公开数据等**内容字段仍是中文**；英文列表与文章页用「中文」小标记说明正文语言。
+- 英文路由与中文一一对应，统一 `/en/` 前缀：`/en/`、`/en/posts/`、`/en/posts/<slug>/`、`/en/archives/`、`/en/categories/`、`/en/categories/<url-encoded>/`、`/en/tags/`、`/en/tags/<url-encoded>/`、`/en/bilibili/`、`/en/friends/`、`/en/about/`、`/en/404/`。中文路由保持原样（`/` 开头，**不要**改成 `/zh/`）。
+- 文案字典：`src/i18n/ui.ts`。`zh` 对象是 key 的来源，`en: Record<UiKey, string>` 让 TypeScript 强制中英 key 一致；`t(lang)` 取字典，`fmt(template, { name })` 替换占位符。新增界面文案必须同时补 zh / en，再在组件里用 `T.key`。
+- 语言切换：`Header.astro` 的 `.lang-toggle`（顶栏，显示 `EN` / `中文`）与移动抽屉里的 `.drawer-lang`；目标地址由 `switchLangHref(pathname)` 计算（同一页面的对应语言版本；404 特例 `/404.html` ↔ `/en/404/`）。它是普通 `<a>`，无 JS 也可用。
+- `lang` 流：英文页面给 `BaseLayout` 传 `lang="en"`，Layout 设置 `<html lang="en">`、`og:locale`、`hreflang` 交替链接（zh-CN / en / x-default），再把 `lang` 传给 Header / Footer；`HomeBanner / HomeProfile / HomeFeed / PostCard / BilibiliSection` 接受 `lang` prop，`utils/posts.ts` 的 `postUrl / categoryUrl / tagUrl / formatDate` 接受可选的 `lang` 参数（默认 `zh`，中文页面行为不变）。
+- 英文页面文件在 `src/pages/en/**`（对应中文页面的英文复制，复用同一批内容与组件）。新增页面或路由时必须同时补中文与英文版本，并回来更新本节。
+- 英文文章页 `src/pages/en/posts/[slug].astro` **不传 `indexable`**，因此 Pagefind 只索引中文文章页；英文界面里搜索仍检索中文内容，结果会跳到中文文章页。不要把英文文章页设为 `indexable`，否则搜索会出现重复结果。
+- 英文横幅标题 / 标签 / alt 在 `bannerTranslationsEn`（按 banner id 映射），作者英文简介与属地在 `src/data/site.ts` 的 `bioEn` / `locationEn`，友链可选英文介绍 `descriptionEn`（缺省回退中文）。英文界面标题在 `html[lang="en"]` 下改用 Georgia 衬线；英文导航较长，≤1120px 就收起主导航进抽屉（中文仍是 ≤900px）。
+- 当前状态：英文版已在本地构建并验收（见 §17）；线上是否已部署以 GitHub Actions 为准，未推送前线上仍是旧版。
 
 ## 7. 首页结构与交互（重点）
 
@@ -256,6 +269,7 @@ BaseLayout
   - `problem-solving-template.md`：学习笔记/题解写作
 - 目前 Tag 有 13 个、分类 3 个（算法题解 2、学习笔记 2、随笔 1）。增删文章会自动改变这些页面数量。文章列表页 `/posts/` 没做独立分页，量少时直接全量展示；如果未来文章很多，需要加分页或加载更多。
 - 关于页、友链页的部分文案是初版/示例；友链目前只加了一条「林月物语」作为灵感来源，其余待填。编辑入口：`src/pages/about.astro`、`src/pages/friends.astro`、`src/data/friends.ts`。
+- 多语言：文章正文目前只有中文，**没有**自动翻译；英文页面只是界面英文（见 §6.1）。不要误以为英文文章页会翻译正文；要真正的英文文章需要单独维护译文（当前未实现）。
 
 ## 10. 模板、组件与客户端交互
 
@@ -277,7 +291,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 - 注入 `<Header active isHome>` 与 `<Footer>`，`<main id="main-content">`；文章页传 `indexable` → `<main data-pagefind-body>`；非文章页 body 带 `data-pagefind-ignore="true"`。
 - inline body 复制 root 主题到 body，`meta name="author"`、canonical、OG/Twitter 元数据、RSS link、favicon。
 - 结尾加载 `<script> import "../scripts/site.ts"; </script>`；返回顶部按钮 `#back-to-top`；请保留 `data-petal-host` 的舞台。
-- Props：`title`、`description`、`active`、`isHome`、`indexable`、`image`（默认 `/assets/covers/hello-feiye.webp`）。
+- Props：`title`、`description`、`active`、`isHome`、`indexable`、`image`（默认 `/assets/covers/hello-feiye.webp`）、`lang`（`zh` | `en`，默认 `zh`）。
 
 `src/scripts/site.ts` 负责的客户端功能（不要在这些功能同时改坏）：
 
@@ -292,6 +306,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 9. `announce`/`#scene-live` aria-live。
 
 注意：`site.ts` 顶部 `// @ts-nocheck` 是历史选择。新增代码尽量写类型；如果去掉这行，要准备处理大量已有 DOM 类型问题并跑 `npm run check`。
+- `site.ts` 里的动态界面文案（搜索提示、复制按钮、主题按钮 aria、横幅 live 文案等）集中在文件顶部的 `I18N` 对象中，按 `<html lang>` 选择中英文；改文案时中英文两处都要改。
 
 ## 11. 样式与设计系统
 
@@ -427,9 +442,10 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 代码/构建：
 
-- `npm run check` 通过。最后一次（2026-12-28）：`Result (35 files): 0 errors, 0 warnings, 0 hints`（35 是检查到的 .astro/.ts 等文件数量；加入 AGENTS.md 不改变它）。
-- `npm run build` 通过：最近产出 30 个静态 HTML 页面；Pagefind 1.6 索引 5 个文章页（约 2022 词）。
-- 站内链接/资源检查（lxml 一次性脚本）上次结果：1057 条站内链接检查 0 broken、0 anchor misses；`dist` 约 5.48 MB；`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源后重新查。
+- `npm run check` 通过。最后一次（2026-12-28，加英文版后）：`Result (48 files): 0 errors, 0 warnings, 0 hints`（48 是检查到的 .astro/.ts 等文件数量；加入 AGENTS.md 不改变它）。
+- `npm run build` 通过：最近产出 60 个静态 HTML 页面（中文 30 + 英文 30）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
+- 站内链接/资源检查（Python 一次性脚本，解析 `dist` 全部 HTML 的 `href` / `src`）上次结果：2332 条站内链接 0 broken；60 个页面的 `.lang-toggle` 目标全部存在（中文 ↔ 英文对应页面）。`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源/路由后重新查。
+- 英文版验收：`/en/` 在 Chrome 桌面宽度（约 1680×1003）与窄窗口（约 754×911）下实际打开：英文导航、横幅英文标题/标签（如 Hu Tao · Lounging）、`中文` 切换按钮、移动抽屉（英文菜单 + 底部语言入口）正常；`/en/posts/linear-sieve/` 的界面英文、日期与字数格式英文、正文中文并带「中文」标记；`/en/about/`、`/en/posts/` 正常。已在 `/en/posts/linear-sieve/` 点语言按钮跳回 `/posts/linear-sieve/`，中文页显示 `EN` 按钮。**尚未**用真实手机/430px 视口复测英文页（本机无头截图被沙箱拦截），改移动端样式后请补测。
 - 首页构建产物应包含：`data-banner-host`、`banner-dot`、`assets/banners/*.webp`；`容易出覅吃`、`大二菜鸟ACMer`、`3913021595@qq.com`、`IP 属地 · 辽宁`、`UID <b>349334483`、`UID <b>12816463725`、`assets/games/genshin.webp`、`assets/games/arena-breakout.webp`、`个人兴趣`。
 
 浏览器人工验收（Chrome，通过 Computer Use；截图见 `screenshots/`）：
@@ -501,9 +517,11 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 - 本地 Git 需要 VPN/代理；不同环境代理端口可能变化，文档中端口 12450 是故障时的本机事实，非项目运行必需。GitHub Actions 云端不需要本地 VPN。
 - 旧错误仓库/远端（如 `RYCFC/RYCFC.github.io`、大写/小写变体）不应再使用；若在 GitHub 遗留空仓库可手动删除，避免混淆。
 - 发 blog 前确认用户内容授权、邮箱公开带来的隐私、B 站公开数据更新延迟；不要捏造 B 站数据。
+- 英文版只翻译界面，不翻译文章正文、分类名与标签名；搜索索引也只含中文文章页。若用户要求「整篇文章变英文」，需要另做译文内容方案，不能把现有 `/en/posts/<slug>/` 当成已翻译正文。
 
 ## 20. 文档变更记录
 
 | 日期 | 核对内容 | 版本/提交 |
 | --- | --- | --- |
+| 2026-12-28 | 新增中英文界面切换：`/en/` 路由、`src/i18n/ui.ts` 字典、顶栏/抽屉语言入口、`lang` prop、hreflang、英文横幅文案、英文页面验收结果与已知限制 | 本地改动，未发布 |
 | 2026-12-28 | 初始建立维护指南：项目结构、新首页、10 张 banner、作者侧栏/头像动效、个人兴趣栏、素材管线、B站同步、GitHub Pages 部署、Git/代理注意事项、验收结果 | `v0` 后的文档提交 |

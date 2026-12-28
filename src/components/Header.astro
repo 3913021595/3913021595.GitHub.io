@@ -1,25 +1,32 @@
 ---
 import BrandMark from "./BrandMark.astro";
+import { localePath, switchLangHref, t, type Lang } from "../i18n/ui";
 
 interface Props {
   active?: string;
   isHome?: boolean;
+  lang?: Lang;
 }
-const { active = "", isHome = false } = Astro.props;
+const { active = "", isHome = false, lang = "zh" } = Astro.props;
+const T = t(lang);
+const homeHref = localePath("/", lang);
 const links = [
-  { key: "home", label: "首页", num: "01", href: "/" },
-  { key: "posts", label: "文章", num: "02", href: "/posts/" },
-  { key: "archives", label: "归档", num: "03", href: "/archives/" },
-  { key: "categories", label: "分类", num: "04", href: "/categories/" },
-  { key: "tags", label: "标签", num: "05", href: "/tags/" },
-  { key: "bilibili", label: "B站", num: "06", href: "/bilibili/" },
-  { key: "friends", label: "友链", num: "07", href: "/friends/" },
-  { key: "about", label: "关于", num: "08", href: "/about/" },
+  { key: "home", label: T.navHome, num: "01", href: homeHref },
+  { key: "posts", label: T.navPosts, num: "02", href: localePath("/posts/", lang) },
+  { key: "archives", label: T.navArchives, num: "03", href: localePath("/archives/", lang) },
+  { key: "categories", label: T.navCategories, num: "04", href: localePath("/categories/", lang) },
+  { key: "tags", label: T.navTags, num: "05", href: localePath("/tags/", lang) },
+  { key: "bilibili", label: T.navBilibili, num: "06", href: localePath("/bilibili/", lang) },
+  { key: "friends", label: T.navFriends, num: "07", href: localePath("/friends/", lang) },
+  { key: "about", label: T.navAbout, num: "08", href: localePath("/about/", lang) },
 ];
+const brandHref = isHome ? "#top" : `${homeHref}#top`;
+const switchHref = switchLangHref(Astro.url.pathname);
+const switchTextLang = lang === "zh" ? "en" : "zh-CN";
 ---
 <header class="site-header" data-pagefind-ignore>
   <div class="header-inner">
-    <a class="brand" href={isHome ? "#top" : "/#top"} aria-label="绯夜花信 · 回到首页">
+    <a class="brand" href={brandHref} aria-label={T.brandAria}>
       <BrandMark class="brand-mark" />
       <span class="brand-text">
         <span class="brand-cn">绯夜花信</span>
@@ -27,7 +34,7 @@ const links = [
       </span>
     </a>
 
-    <nav class="main-nav" aria-label="主导航">
+    <nav class="main-nav" aria-label={T.mainNavAria}>
       {links.map((link) => (
         <a
           class={active === link.key ? "is-active" : ""}
@@ -38,12 +45,20 @@ const links = [
     </nav>
 
     <div class="header-tools">
-      <button class="icon-btn" id="search-toggle" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="search-pop" title="搜索文章（Ctrl / ⌘ + K）">
+      <a
+        class="lang-toggle"
+        href={switchHref}
+        hreflang={T.langSwitchHreflang}
+        lang={switchTextLang}
+        aria-label={T.langSwitchAria}
+        title={T.langSwitchAria}
+      >{T.langSwitchLabel}</a>
+      <button class="icon-btn" id="search-toggle" type="button" aria-label={T.searchOpen} aria-expanded="false" aria-controls="search-pop" title={T.searchTitle}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
           <circle cx="10.7" cy="10.7" r="6.7"></circle><path d="M15.8 15.8 21 21"></path>
         </svg>
       </button>
-      <button class="icon-btn" id="tone-toggle" type="button" aria-label="切换到亮色背景" title="切换明暗主题">
+      <button class="icon-btn" id="tone-toggle" type="button" aria-label={T.toneToLight} title={T.toneTitle}>
         <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4.05"></circle>
           <path d="M12 2.7v2.2M12 19.1v2.2M2.7 12h2.2M19.1 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"></path>
@@ -52,7 +67,7 @@ const links = [
           <path d="M20.3 14.9A8.7 8.7 0 0 1 9.1 3.7a8.7 8.7 0 1 0 11.2 11.2Z"></path>
         </svg>
       </button>
-      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-drawer">
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label={T.menuOpen} aria-expanded="false" aria-controls="mobile-drawer">
         <svg class="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h10"></path>
         </svg>
@@ -67,25 +82,25 @@ const links = [
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
           <circle cx="10.7" cy="10.7" r="6.7"></circle><path d="M15.8 15.8 21 21"></path>
         </svg>
-        <input id="search-input" type="search" placeholder="搜索题解、笔记或任意关键词…" aria-label="搜索文章关键词" autocomplete="off" spellcheck="false">
+        <input id="search-input" type="search" placeholder={T.searchPlaceholder} aria-label={T.searchInputAria} autocomplete="off" spellcheck="false">
         <kbd>ESC</kbd>
       </div>
-      <p class="search-msg is-show" id="search-msg" aria-live="polite">输入关键词，搜索站内文章标题与正文。</p>
+      <p class="search-msg is-show" id="search-msg" aria-live="polite">{T.searchHint}</p>
       <div class="search-results" id="search-results"></div>
     </div>
   </div>
 </header>
 
 <div class="mobile-drawer" id="mobile-drawer" hidden data-pagefind-ignore>
-  <button class="drawer-backdrop" type="button" data-close-drawer aria-label="关闭导航菜单"></button>
-  <aside class="drawer-panel" aria-label="移动端导航菜单">
+  <button class="drawer-backdrop" type="button" data-close-drawer aria-label={T.drawerCloseMenu}></button>
+  <aside class="drawer-panel" aria-label={T.drawerNavAria}>
     <div class="drawer-head">
-      <span class="drawer-kicker">FEIYE HUAXIN · NAVIGATION</span>
-      <button class="drawer-close" id="drawer-close" type="button" aria-label="关闭导航菜单">
+      <span class="drawer-kicker">{T.drawerKicker}</span>
+      <button class="drawer-close" id="drawer-close" type="button" aria-label={T.drawerCloseMenu}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
       </button>
     </div>
-    <nav class="drawer-nav" aria-label="移动端主导航">
+    <nav class="drawer-nav" aria-label={T.drawerNavAria}>
       {links.map((link) => (
         <a
           class="drawer-link"
@@ -97,6 +112,10 @@ const links = [
         </a>
       ))}
     </nav>
-    <p class="drawer-note"><strong>绯夜花信 · FEIYE HUAXIN</strong>桃花落在纸上，也落在代码里。<br>愿每一次思考，都留下一点微光。</p>
+    <a class="drawer-lang" href={switchHref} hreflang={T.langSwitchHreflang} lang={switchTextLang}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7"></circle><path d="M3.5 12h17M12 3.3c2.3 2.4 3.5 5.3 3.5 8.7s-1.2 6.3-3.5 8.7c-2.3-2.4-3.5-5.3-3.5-8.7s1.2-6.3 3.5-8.7Z"></path></svg>
+      {T.langSwitchLabel}
+    </a>
+    <p class="drawer-note"><strong>{T.drawerNoteTitle}</strong>{T.drawerNoteBody}</p>
   </aside>
 </div>

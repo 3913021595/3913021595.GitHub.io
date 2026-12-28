@@ -1,16 +1,23 @@
 ---
 import BrandMark from "./BrandMark.astro";
+import { localePath, t, type Lang } from "../i18n/ui";
+interface Props {
+  lang?: Lang;
+}
+const { lang = "zh" } = Astro.props;
+const T = t(lang);
 const year = new Date().getFullYear();
+const homeHref = `${localePath("/", lang)}#top`;
 ---
 <footer class="site-footer" data-pagefind-ignore>
   <div class="footer-inner">
-    <a class="brand footer-brand" href="/#top" aria-label="绯夜花信 · 回到首页">
+    <a class="brand footer-brand" href={homeHref} aria-label={T.footerHomeAria}>
       <BrandMark />
       绯夜花信 <small>FEIYE HUAXIN</small>
     </a>
     <p class="footer-note">
-      © {year} 绯夜花信 · 桃花落在纸上，也落在代码里。
-      <a href="/rss.xml">RSS</a><span> · </span><a href="/archives/">归档</a><span> · </span><a href="/about/">关于</a>
+      © {year} 绯夜花信 · {T.footerTagline}
+      <a href="/rss.xml">RSS</a><span> · </span><a href={localePath("/archives/", lang)}>{T.footerArchive}</a><span> · </span><a href={localePath("/about/", lang)}>{T.footerAbout}</a>
     </p>
   </div>
 </footer>

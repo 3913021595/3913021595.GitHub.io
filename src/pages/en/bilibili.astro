@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import BilibiliSection from "../../components/BilibiliSection.astro";
+import bili from "../../data/bilibili.json";
+
+const videoWord = `${bili.videos.length} ${bili.videos.length === 1 ? "public video" : "public videos"}`;
+---
+<BaseLayout
+  title="Bilibili"
+  description="Feiye Huaxin's Bilibili page: public profile info and videos fetched from public endpoints."
+  active="bilibili"
+  lang="en"
+>
+  <PageIntro
+    kicker="BILIBILI · PUBLIC PROFILE"
+    title="My other corner"
+    description="Videos live on Bilibili first. This page keeps the public avatar, signature, and videos, keeping a little connection to that side of the world."
+  >
+    <div class="page-meta">
+      <span><span class="dot"></span>UID {bili.uid}</span>
+      <span><span class="dot"></span>{videoWord}</span>
+      <span><span class="dot"></span>Public information only</span>
+    </div>
+  </PageIntro>
+  <BilibiliSection standalone lang="en" />
+</BaseLayout>

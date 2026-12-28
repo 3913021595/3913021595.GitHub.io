@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import bili from "../../data/bilibili.json";
+import { siteConfig } from "../../data/site";
+import { collectCategories, collectTags, getPublishedPosts } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const categoryCount = collectCategories(posts).length;
+const tagCount = collectTags(posts).length;
+const avatar = bili.profile.faceLocal || bili.profile.face;
+const { author } = siteConfig;
+---
+<BaseLayout
+  title="About"
+  description="About Feiye Huaxin: why I write, what I write about, and the name, colours, and technology of this little site."
+  active="about"
+  lang="en"
+>
+  <PageIntro
+    kicker="ABOUT"
+    title="About this little site"
+    description="A small room built from words and petals. There is no house number — push the door open and you are a guest."
+  >
+    <div class="page-meta"><span><span class="dot"></span>{posts.length} posts</span><span><span class="dot"></span>{categoryCount} categories</span><span><span class="dot"></span>{tagCount} tags</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="about-grid">
+        <div class="about-copy">
+          <h2>Hello, and welcome to Feiye Huaxin</h2>
+          <p>Hi, I'm <strong>{author.penName}</strong>, {author.bioEn}, based in {author.locationEn}. This is <strong>Feiye Huaxin</strong> (绯夜花信), a place to keep my thoughts. It might be a solution to a problem, a reading note, or simply an idea that showed up late one night.</p>
+          <p>I don't think a blog should be a display case for “answers I have already figured out”. It is closer to a digital garden: some flowers are in bloom, some are still buds; some posts will be completed later, and some opinions may be overturned by myself. That's fine — what matters is that they grew honestly.</p>
+          <h2>The name and the colours</h2>
+          <p><strong>Feiye</strong> (绯夜, “crimson night”) is the base: ink black, wine red, cinnabar — like the shadowed side of palace walls, and like a screen glowing late at night. <strong>Huaxin</strong> (花信, “blossom tidings”) is the wind: peach blossoms brush past the eaves and land on the titles, and on code that isn't finished yet.</p>
+          <p>Four original backgrounds can be switched freely on the home page: Moonlit Blossoms, Crimson Wall &amp; Moon Gate, Thousand-Lantern Alley, and Xuan Paper &amp; Vermilion Ink. The last one is the light theme — like xuan paper lightly washed with cinnabar and pale ink.</p>
+          <h2>What I write about</h2>
+          <ul>
+            <li><strong>Algorithms &amp; study notes:</strong> taking a problem from “I get it” to “I can explain it to you”.</li>
+            <li><strong>Tinkering notes:</strong> tools, code, aesthetics, and a few side experiments that have nothing to do with my actual work.</li>
+            <li><strong>Everyday essays:</strong> feelings that don't have to be right, but are worth writing down.</li>
+          </ul>
+          <h2>Under the hood</h2>
+          <p>This site is built with <strong>Astro</strong> and ships as pure static pages. Posts are written in Markdown / MDX with syntax highlighting, one-click copy, KaTeX math, and an automatic table of contents; site search runs locally in the browser with Pagefind.</p>
+          <p>The peach petals are drawn live on a Canvas in your browser — not a video. The animation respects your system's “reduce motion” setting, and draws fewer petals on phones. Bilibili content is synced into a local snapshot through public endpoints; no login and no private data.</p>
+          <h2>Contact</h2>
+          <p>For now I hang out on Bilibili as “{bili.profile.name}”. <a href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">Take a look at my Bilibili profile →</a></p>
+          <p>You can also write to me at <a href={`mailto:${author.email}`}>{author.email}</a>. I'm usually around Liaoning; feel free to talk algorithms, study methods, or just say hi.</p>
+          <p>If this place ever gets a guestbook, I hope it will be a gentle one: you are welcome to disagree with me, as long as you are kind to the person.</p>
+        </div>
+
+        <aside class="about-aside" aria-label="Site information">
+          <div class="about-card">
+            <h2 class="about-card-title">SITE FACTS</h2>
+            <dl class="about-facts">
+              <div><dt>Posts</dt><dd>{posts.length}</dd></div>
+              <div><dt>Categories</dt><dd>{categoryCount}</dd></div>
+              <div><dt>Tags</dt><dd>{tagCount}</dd></div>
+              <div><dt>Backgrounds</dt><dd>04</dd></div>
+            </dl>
+          </div>
+          <div class="about-card">
+            <h2 class="about-card-title">BILIBILI</h2>
+            <a class="about-bili" href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">
+              <img src={avatar} width="52" height="52" alt={`${bili.profile.name}'s Bilibili avatar`} loading="lazy" />
+              <span>{bili.profile.name}<small>UID {bili.profile.uid} · View profile ↗</small></span>
+            </a>
+            <a class="btn btn-primary" href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">Visit Bilibili</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

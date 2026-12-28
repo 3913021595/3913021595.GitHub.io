@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { localePath } from "../../i18n/ui";
+---
+<BaseLayout
+  title="404 · Lost"
+  description="The page you are looking for isn't here. Maybe the wind blew it away — head back home or browse the posts."
+  lang="en"
+>
+  <section class="not-found">
+    <div class="not-found-inner">
+      <p class="not-found-code">404 · PAGE NOT FOUND</p>
+      <h1 class="not-found-title">This page was blown away by the wind.</h1>
+      <p class="not-found-desc">The peach blossom must have landed somewhere else. How about going back home, or strolling through the posts?</p>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href={localePath("/", "en")}>
+          Back to home
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+        </a>
+        <a class="btn btn-ghost" href={localePath("/posts/", "en")}><span class="play" aria-hidden="true"></span>Browse posts</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

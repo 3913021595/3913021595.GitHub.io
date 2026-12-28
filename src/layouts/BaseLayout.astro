@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { siteConfig } from "../data/site";
+import { switchLangHref, t, type Lang } from "../i18n/ui";
 
 interface Props {
   title: string;
@@ -12,6 +13,7 @@ interface Props {
   isHome?: boolean;
   indexable?: boolean;
   image?: string;
+  lang?: Lang;
 }
 const {
   title,
@@ -20,14 +22,23 @@ const {
   isHome = false,
   indexable = false,
   image = "/assets/covers/hello-feiye.webp",
+  lang = "zh",
 } = Astro.props;
-const fullTitle = isHome ? title : `${title} · 绯夜花信`;
+const T = t(lang);
+const htmlLang = lang === "en" ? "en" : "zh-CN";
+const ogLocale = lang === "en" ? "en_US" : "zh_CN";
+const fullTitle = isHome ? title : `${title} · ${T.siteTitleSuffix}`;
 const canonical = Astro.url && Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : "";
 const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image;
 const bodyAttrs = indexable ? {} : { "data-pagefind-ignore": "true" };
+const currentPath = Astro.url.pathname;
+const otherPath = switchLangHref(currentPath);
+const zhPath = lang === "en" ? otherPath : currentPath;
+const enPath = lang === "en" ? currentPath : otherPath;
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).toString() : path);
 ---
 <!doctype html>
-<html lang="zh-CN" data-scene="zhumo" data-tone="light">
+<html lang={htmlLang} data-scene="zhumo" data-tone="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -39,10 +50,13 @@ const bodyAttrs = indexable ? {} : { "data-pagefind-ignore": "true" };
     <meta name="author" content={siteConfig.author.penName} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title="绯夜花信 · RSS" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={T.rssTitle} href="/rss.xml" />
+    <link rel="alternate" hreflang="zh-CN" href={abs(zhPath)} />
+    <link rel="alternate" hreflang="en" href={abs(enPath)} />
+    <link rel="alternate" hreflang="x-default" href={abs(zhPath)} />
     <meta property="og:type" content={indexable ? "article" : "website"} />
-    <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="绯夜花信" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:site_name" content={T.siteTitleSuffix} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -87,14 +101,14 @@ const bodyAttrs = indexable ? {} : { "data-pagefind-ignore": "true" };
         } catch (e) {}
       })();
     </script>
-    <a class="skip-link" href="#main-content">跳到正文</a>
+    <a class="skip-link" href="#main-content">{T.skipToContent}</a>
     <div class="sr-only" id="scene-live" aria-live="polite"></div>
-    <Header active={active} isHome={isHome} />
+    <Header active={active} isHome={isHome} lang={lang} />
     <main id="main-content" data-pagefind-body={indexable ? "" : undefined}>
       <slot />
     </main>
-    <Footer />
-    <button class="back-to-top" id="back-to-top" type="button" aria-label="回到页面顶部">
+    <Footer lang={lang} />
+    <button class="back-to-top" id="back-to-top" type="button" aria-label={T.backToTop}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
     </button>
     <script>

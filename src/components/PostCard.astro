@@ -1,29 +1,33 @@
 ---
 import type { PostEntry } from "../utils/posts";
 import { formatDate, postUrl, readingStats } from "../utils/posts";
+import { fmt, t, type Lang } from "../i18n/ui";
 
 interface Props {
   post: PostEntry;
   class?: string;
+  lang?: Lang;
 }
-const { post, class: className = "" } = Astro.props;
+const { post, class: className = "", lang = "zh" } = Astro.props;
+const T = t(lang);
 const { data } = post;
 const stats = readingStats(post.body ?? "");
 ---
-<a class:list={["note-card", className]} href={postUrl(post)} aria-label={`${data.title} · ${data.category}`}>
+<a class:list={["note-card", className]} href={postUrl(post, lang)} aria-label={`${data.title} · ${data.category}`}>
   <div class="note-top">
     <div class="note-labels">
       <span class="note-category">{data.category}</span>
-      {data.pinned && <span class="note-pin">置顶</span>}
+      {data.pinned && <span class="note-pin">{T.pinnedBadge}</span>}
+      {lang === "en" && <span class="lang-badge" title={T.langBadgeTitle}>{T.langBadge}</span>}
     </div>
     <time class="note-date" datetime={formatDate(data.publishedAt, "iso")}>{formatDate(data.publishedAt)}</time>
   </div>
   <h3 class="note-title">{data.title}</h3>
   <p class="note-excerpt">{data.description}</p>
   <div class="note-bottom">
-    <span>{stats.minutes} MIN READ</span>
+    <span>{fmt(T.minutesReadUpper, { n: stats.minutes })}</span>
     <span class="note-read">
-      阅读全文
+      {T.readMore}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
     </span>
   </div>

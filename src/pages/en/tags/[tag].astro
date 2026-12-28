@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageIntro from "../../../components/PageIntro.astro";
+import PostCard from "../../../components/PostCard.astro";
+import {
+  collectTags,
+  getPublishedPosts,
+  tagUrl,
+  type PostEntry,
+} from "../../../utils/posts";
+import { localePath } from "../../../i18n/ui";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = collectTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.name },
+    props: { tag: tag.name, posts: tag.posts },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: PostEntry[];
+}
+const { tag, posts } = Astro.props;
+const tags = collectTags(await getPublishedPosts());
+const postWord = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+---
+<BaseLayout
+  title={`Tag · ${tag}`}
+  description={`All posts tagged “${tag}” — ${postWord(posts.length)} in total.`}
+  active="tags"
+  lang="en"
+>
+  <PageIntro
+    kicker="TAG"
+    title={tag}
+    titleClass="tag-hero-title"
+    description={`There are ${postWord(posts.length)} with this tag. Similar thoughts always meet again.`}
+  >
+    <div class="page-meta"><span><span class="dot"></span>{postWord(posts.length)}</span><span><span class="dot"></span>Sorted by date</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <a class="tax-back" href={localePath("/tags/", "en")}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        Back to the tag index
+      </a>
+      <nav class="filters-row" aria-label="Switch tag">
+        <span class="filter-label">Tag</span>
+        {tags.map((item) => (
+          <a class:list={["filter-chip", { "is-active": item.name === tag }]} href={tagUrl(item.name, "en")} aria-current={item.name === tag ? "page" : undefined}>
+            #{item.name} <small>{item.count}</small>
+          </a>
+        ))}
+      </nav>
+      <div class="notes-grid">
+        {posts.map((post) => <PostCard post={post} lang="en" />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

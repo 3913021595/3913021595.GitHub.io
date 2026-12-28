@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageIntro from "../../../components/PageIntro.astro";
+import PostCard from "../../../components/PostCard.astro";
+import {
+  categoryUrl,
+  collectCategories,
+  getPublishedPosts,
+  type PostEntry,
+} from "../../../utils/posts";
+import { localePath } from "../../../i18n/ui";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const categories = collectCategories(posts);
+  return categories.map((cat) => ({
+    params: { category: cat.name },
+    props: { category: cat.name, posts: cat.posts },
+  }));
+}
+
+interface Props {
+  category: string;
+  posts: PostEntry[];
+}
+const { category, posts } = Astro.props;
+const categories = collectCategories(await getPublishedPosts());
+const postWord = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+---
+<BaseLayout
+  title={`Category · ${category}`}
+  description={`All posts in “${category}” — ${postWord(posts.length)} in total.`}
+  active="categories"
+  lang="en"
+>
+  <PageIntro
+    kicker="CATEGORY"
+    title={category}
+    titleClass="category-hero-title"
+    description={`Here live ${postWord(posts.length)} filed under “${category}”. Each one is a small step further in that direction.`}
+  >
+    <div class="page-meta"><span><span class="dot"></span>{postWord(posts.length)}</span><span><span class="dot"></span>Sorted by date</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <a class="tax-back" href={localePath("/categories/", "en")}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        Back to all categories
+      </a>
+      <nav class="filters-row" aria-label="Switch category">
+        <span class="filter-label">Category</span>
+        {categories.map((cat) => (
+          <a class:list={["filter-chip", { "is-active": cat.name === category }]} href={categoryUrl(cat.name, "en")} aria-current={cat.name === category ? "page" : undefined}>
+            {cat.name} <small>{cat.count}</small>
+          </a>
+        ))}
+      </nav>
+      <div class="notes-grid">
+        {posts.map((post) => <PostCard post={post} lang="en" />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
