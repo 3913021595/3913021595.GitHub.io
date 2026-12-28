@@ -1,0 +1,839 @@
+// @ts-nocheck
+/* 绯夜花信 · 站点交互
+ * 首页背景切换 / 明暗主题 / 实时桃花花瓣 / 搜索 / 移动抽屉 / 代码复制 / 目录高亮
+ * 无第三方前端框架依赖。
+ */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const pad2 = (value) => String(value).padStart(2, "0");
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const body = document.body;
+const root = document.documentElement;
+const isHome = Boolean($(".hero[data-home-hero]"));
+const mqNarrow = window.matchMedia("(max-width: 760px)");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const storageGet = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const storageSet = (key, value) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private mode / file protocol can reject localStorage */
+  }
+};
+
+/* ──────────────────────────────────────────────────────────────────
+   Scenes & theme
+   ────────────────────────────────────────────────────────────────── */
+const scenes = [
+  { id: "chixiao", name: "赤霄花月", tags: "墨夜 · 红月 · 桃花", tone: "dark", accent: "#ffb38f", img: "/assets/chixiao.webp" },
+  { id: "zhuqiang", name: "朱墙月洞", tags: "朱漆 · 月门 · 游园", tone: "dark", accent: "#ffd29b", img: "/assets/zhuqiang.webp" },
+  { id: "qianling", name: "千灯夜巷", tags: "长街 · 千灯 · 烟火", tone: "dark", accent: "#ffc185", img: "/assets/qianling.webp" },
+  { id: "zhumo", name: "宣纸朱墨", tags: "宣纸 · 朱砂 · 水墨", tone: "light", accent: "#9d1b36", img: "/assets/zhumo.webp" },
+];
+const mobileImg = "/assets/chixiao-mobile.webp";
+const toneButton = $("#tone-toggle");
+
+const bootId = root.dataset.scene || "zhumo";
+let current = Math.max(0, scenes.findIndex((s) => s.id === bootId));
+let lastDark = storageGet("feiye-last-dark") || "chixiao";
+if (!scenes.some((s) => s.id === lastDark && s.tone === "dark")) lastDark = "chixiao";
+let tone = body.dataset.tone === "light" ? "light" : "dark";
+let activeLayer = 0;
+let loadToken = 0;
+const layers = isHome ? [$("#scene-layer-a"), $("#scene-layer-b")] : [];
+const dots = $$(".rail-dot");
+
+function rememberScene(scene) {
+  storageSet("feiye-scene", scene.id);
+  if (scene.tone === "dark") {
+    lastDark = scene.id;
+    storageSet("feiye-last-dark", scene.id);
+  }
+}
+
+function updateChrome(scene) {
+  tone = scene.tone;
+  root.dataset.scene = scene.id;
+  root.dataset.tone = scene.tone;
+  root.style.setProperty("--accent", scene.accent);
+  body.dataset.scene = scene.id;
+  body.dataset.tone = scene.tone;
+  body.dataset.view = mqNarrow.matches ? "mobile" : "desktop";
+  body.style.setProperty("--accent", scene.accent);
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", scene.tone === "light" ? "#f6ebd9" : "#0b0710");
+  if (toneButton) {
+    const label = scene.tone === "light" ? "切换到深色背景" : "切换到亮色背景";
+    toneButton.setAttribute("aria-label", label);
+    toneButton.title = label;
+  }
+  syncPetalTone();
+}
+
+function updateSceneCaption(scene, index) {
+  const narrowName = scene.id === "chixiao" && mqNarrow.matches ? `${scene.name} · 竖屏版` : scene.name;
+  const noEl = $("#scene-no");
+  const nameEl = $("#scene-name");
+  const tagsEl = $("#scene-tags");
+  const railEl = $("#rail-current");
+  if (noEl) noEl.textContent = pad2(index + 1);
+  if (railEl) railEl.textContent = pad2(index + 1);
+  if (nameEl) nameEl.textContent = narrowName;
+  if (tagsEl) tagsEl.textContent = mqNarrow.matches && scene.id === "chixiao" ? "红月 · 花枝 · 飞檐" : scene.tags;
+  dots.forEach((dot, i) => {
+    const on = i === index;
+    dot.classList.toggle("is-active", on);
+    if (on) dot.setAttribute("aria-current", "true");
+    else dot.removeAttribute("aria-current");
+  });
+}
+
+/** 首页：切换真实背景 + 全站主题。 */
+function applyScene(index, { instant = false, persist = true } = {}) {
+  if (!isHome) return;
+  if (mqNarrow.matches && index !== 0) index = 0;
+  index = (index + scenes.length) % scenes.length;
+  current = index;
+  const scene = scenes[index];
+  updateChrome(scene);
+  if (persist) rememberScene(scene);
+  updateSceneCaption(scene, index);
+  const live = $("#scene-live");
+  if (live) live.textContent = `当前背景：${scene.name}`;
+
+  if (!layers[0] || !layers[1]) return;
+  const incoming = layers[1 - activeLayer];
+  const outgoing = layers[activeLayer];
+  const source = mqNarrow.matches && index === 0 ? mobileImg : scene.img;
+  const token = ++loadToken;
+  const reveal = () => {
+    if (token !== loadToken) return;
+    incoming.classList.add("is-active");
+    outgoing.classList.remove("is-active");
+    activeLayer = 1 - activeLayer;
+  };
+  if (instant || incoming.getAttribute("src") === source) {
+    incoming.src = source;
+    reveal();
+  } else {
+    incoming.onload = reveal;
+    incoming.onerror = reveal;
+    incoming.src = source;
+  }
+}
+
+/** 内页 / 主题按钮：只改变全站主题（亮色或暗色），不涉及首页图层。 */
+function chooseTheme(sceneId, { persist = true } = {}) {
+  const index = scenes.findIndex((s) => s.id === sceneId);
+  if (index < 0) return;
+  if (isHome) {
+    applyScene(index, { persist });
+    return;
+  }
+  current = index;
+  const scene = scenes[index];
+  if (scene.tone === "dark") lastDark = scene.id;
+  updateChrome(scene);
+  if (persist) rememberScene(scene);
+  const live = $("#scene-live");
+  if (live) live.textContent = `当前主题：${scene.name}`;
+}
+
+if (isHome) {
+  $("#scene-prev")?.addEventListener("click", () => applyScene(current - 1));
+  $("#scene-next")?.addEventListener("click", () => applyScene(current + 1));
+  dots.forEach((dot, i) => dot.addEventListener("click", () => applyScene(i)));
+}
+
+toneButton?.addEventListener("click", () => {
+  if (body.dataset.tone === "light") chooseTheme(lastDark);
+  else chooseTheme("zhumo");
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const tag = (event.target?.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select" || event.target?.isContentEditable) return;
+  if (!isHome || mqNarrow.matches) return;
+  // 只占用左右方向键；上下方向键留给正常滚动。
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    applyScene(current - 1);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    applyScene(current + 1);
+  }
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   Live falling petals (Canvas)
+   ────────────────────────────────────────────────────────────────── */
+// 新首页用整个 .home-stage 作为花瓣舞台；旧沉浸式 hero 也保留兼容。
+const hero = $("[data-petal-host], .hero[data-home-hero]");
+const canvas = $("#petal-canvas");
+const ctx = canvas ? canvas.getContext("2d") : null;
+const palettes = {
+  dark: [
+    ["#fff4e1", "#ffb4c1", "#e94e73"],
+    ["#ffe5dc", "#ff95ad", "#bd2851"],
+    ["#fff4d6", "#ffd29a", "#df8a5c"],
+    ["#ffd7da", "#f47d96", "#a61b43"],
+  ],
+  light: [
+    ["#fff0e2", "#ec7386", "#b6203e"],
+    ["#fff2d1", "#edb16e", "#bf6c43"],
+    ["#ffe0d5", "#f28a94", "#a8203c"],
+  ],
+};
+let petals = [];
+let cw = 0;
+let ch = 0;
+let dpr = 1;
+let rafId = 0;
+let lastTime = 0;
+let petalTone = tone;
+
+function randomColor() {
+  const arr = palettes[petalTone] || palettes.dark;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function newPetal(fromTop) {
+  const depth = Math.pow(Math.random(), 1.55);
+  const narrowScale = cw < 620 ? 0.78 : 1;
+  const size = (6.4 + depth * 11.5 + Math.random() * 2.2) * narrowScale;
+  return {
+    x: Math.random() * (cw + 60) - 30,
+    y: fromTop ? -20 - Math.random() * 36 : Math.random() * (ch + 80) - 40,
+    z: depth,
+    size,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 1.5 + (Math.random() < 0.5 ? -0.5 : 0.5),
+    flip: Math.random() * Math.PI * 2,
+    flipSpeed: 0.85 + Math.random() * 1.75,
+    fall: 20 + depth * 44 + Math.random() * 15,
+    drift: 7 + depth * 23 + Math.random() * 8,
+    sway: 11 + depth * 18 + Math.random() * 14,
+    phase: Math.random() * Math.PI * 6,
+    opacity: (0.43 + depth * 0.44) * (petalTone === "light" ? 0.84 : 1),
+    color: randomColor(),
+  };
+}
+
+function seedPetals() {
+  const count = Math.max(32, Math.min(82, Math.round((cw * ch) / 21000)));
+  petals = Array.from({ length: count }, () => newPetal(false));
+}
+
+function syncPetalTone() {
+  if (petalTone === tone) return;
+  const wasLight = petalTone === "light";
+  petalTone = tone;
+  for (const petal of petals) {
+    petal.color = randomColor();
+    // 保证来回切换后透明度落在合理范围。
+    if (petalTone === "light" && !wasLight) petal.opacity *= 0.84;
+    if (petalTone === "dark" && wasLight) petal.opacity = Math.min(0.92, petal.opacity / 0.84);
+  }
+}
+
+function resizeCanvas() {
+  if (!hero || !canvas || !ctx) return;
+  const rect = hero.getBoundingClientRect();
+  cw = Math.max(1, rect.width);
+  ch = Math.max(1, rect.height);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(cw * dpr);
+  canvas.height = Math.round(ch * dpr);
+  canvas.style.width = `${cw}px`;
+  canvas.style.height = `${ch}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  seedPetals();
+  if (reduceMotion.matches) renderFrame(0);
+}
+
+function petalPath() {
+  ctx.beginPath();
+  ctx.moveTo(0, 1.02);
+  ctx.bezierCurveTo(-0.43, 0.72, -0.91, 0.32, -1.0, -0.17);
+  ctx.bezierCurveTo(-1.11, -0.67, -0.9, -1.17, -0.53, -1.33);
+  ctx.bezierCurveTo(-0.3, -1.46, -0.13, -1.4, 0, -1.17);
+  ctx.bezierCurveTo(0.13, -1.4, 0.33, -1.46, 0.57, -1.33);
+  ctx.bezierCurveTo(0.93, -1.17, 1.13, -0.73, 1.0, -0.17);
+  ctx.bezierCurveTo(0.9, 0.27, 0.43, 0.7, 0, 1.02);
+  ctx.closePath();
+}
+
+function drawPetal(petal) {
+  ctx.save();
+  ctx.globalAlpha = petal.opacity;
+  ctx.translate(petal.x, petal.y);
+  ctx.rotate(petal.rot);
+  const squash = 0.32 + 0.68 * Math.abs(Math.cos(petal.flip));
+  ctx.scale(petal.size, petal.size * squash);
+  if (petal.z > 0.82) {
+    ctx.shadowColor = "rgba(255,98,126,.38)";
+    ctx.shadowBlur = 10;
+  }
+  const gradient = ctx.createLinearGradient(0, -1.32, 0.2, 1.04);
+  gradient.addColorStop(0, petal.color[0]);
+  gradient.addColorStop(0.5, petal.color[1]);
+  gradient.addColorStop(1, petal.color[2]);
+  ctx.fillStyle = gradient;
+  petalPath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "rgba(255,248,240,.38)";
+  ctx.lineWidth = 0.075;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-0.52, -0.92);
+  ctx.bezierCurveTo(-0.79, -0.68, -0.78, -0.4, -0.61, -0.19);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(111,19,51,.18)";
+  ctx.lineWidth = 0.06;
+  ctx.beginPath();
+  ctx.moveTo(0, 0.88);
+  ctx.quadraticCurveTo(-0.16, 0.02, 0, -0.96);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderFrame(dt) {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, cw, ch);
+  for (const petal of petals) {
+    if (dt > 0) {
+      petal.y += petal.fall * dt;
+      petal.x += (petal.drift + Math.sin(petal.phase + petal.y * 0.0018 * 0.7) * petal.sway * 0.38) * dt;
+      petal.rot += petal.rotSpeed * dt;
+      petal.flip += petal.flipSpeed * dt;
+      petal.phase += (petal.sway / 28) * dt;
+      if (petal.y > ch + 34 || petal.x > cw + 56) {
+        const replacement = newPetal(true);
+        Object.assign(petal, replacement, { y: -20 - Math.random() * 28 });
+        if (Math.random() < 0.55) petal.x = Math.random() * cw;
+      } else if (petal.x < -70) {
+        petal.x = cw + 30;
+      }
+    }
+    drawPetal(petal);
+  }
+}
+
+function loop(now) {
+  if (document.hidden) {
+    lastTime = now;
+    rafId = requestAnimationFrame(loop);
+    return;
+  }
+  const dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+  lastTime = now;
+  renderFrame(dt);
+  rafId = requestAnimationFrame(loop);
+}
+
+function startPetals() {
+  if (!ctx || !canvas) return;
+  cancelAnimationFrame(rafId);
+  petalTone = tone;
+  resizeCanvas();
+  if (reduceMotion.matches) {
+    renderFrame(0);
+    return;
+  }
+  lastTime = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+
+window.addEventListener("resize", () => {
+  if (!hero) return;
+  clearTimeout(window.__feiyeResize);
+  window.__feiyeResize = setTimeout(startPetals, 150);
+});
+
+mqNarrow.addEventListener("change", (event) => {
+  if (isHome) {
+    if (event.matches) {
+      applyScene(0, { instant: true, persist: false });
+    } else {
+      const saved = storageGet("feiye-scene") || "chixiao";
+      applyScene(Math.max(0, scenes.findIndex((s) => s.id === saved)), { instant: true, persist: false });
+    }
+    window.setTimeout(startPetals, 90);
+  } else {
+    body.dataset.view = event.matches ? "mobile" : "desktop";
+    if (hero) window.setTimeout(startPetals, 90);
+  }
+});
+reduceMotion.addEventListener?.("change", startPetals);
+document.addEventListener("visibilitychange", () => {
+  lastTime = performance.now();
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   Mobile drawer
+   ────────────────────────────────────────────────────────────────── */
+const drawer = $("#mobile-drawer");
+const menuToggle = $("#menu-toggle");
+
+function setDrawer(open) {
+  if (!drawer || !menuToggle) return;
+  drawer.hidden = !open;
+  body.classList.toggle("drawer-open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
+  if (open) {
+    closeSearch();
+    window.setTimeout(() => $("#drawer-close")?.focus(), 40);
+  } else if (drawer.contains(document.activeElement)) {
+    menuToggle.focus();
+  }
+}
+
+menuToggle?.addEventListener("click", () => setDrawer(Boolean(drawer?.hidden)));
+$("#drawer-close")?.addEventListener("click", () => setDrawer(false));
+$$("[data-close-drawer]").forEach((el) => el.addEventListener("click", () => setDrawer(false)));
+$$(".drawer-link").forEach((el) => el.addEventListener("click", () => setDrawer(false)));
+
+/* ──────────────────────────────────────────────────────────────────
+   Pagefind search
+   ────────────────────────────────────────────────────────────────── */
+const searchBtn = $("#search-toggle");
+const searchPop = $("#search-pop");
+const searchInput = $("#search-input");
+const searchMsg = $("#search-msg");
+const searchResults = $("#search-results");
+let pagefind = null;
+let pagefindLoading = null;
+let searchSeq = 0;
+
+async function loadPagefind() {
+  if (pagefind) return pagefind;
+  if (!pagefindLoading) {
+    pagefindLoading = import(/* @vite-ignore */ "/pagefind/pagefind.js").then(async (mod) => {
+      pagefind = mod;
+      try {
+        await pagefind.options({ excerptLength: 150 });
+      } catch {
+        /* older Pagefind builds have no options() */
+      }
+      return pagefind;
+    });
+  }
+  return pagefindLoading;
+}
+
+function clearResults() {
+  if (searchResults) searchResults.replaceChildren();
+}
+
+function setSearchMessage(text) {
+  if (!searchMsg) return;
+  searchMsg.textContent = text;
+  searchMsg.classList.add("is-show");
+}
+
+function renderSearchResults(items) {
+  if (!searchResults) return;
+  searchResults.replaceChildren();
+  for (const item of items) {
+    const link = document.createElement("a");
+    link.className = "search-result";
+    link.href = item.url;
+    const title = document.createElement("span");
+    title.className = "search-result-title";
+    let titleText = item.meta?.title || "未命名文章";
+    titleText = titleText.replace(/\s*·\s*绯夜花信\s*$/, "");
+    title.textContent = titleText;
+    const excerpt = document.createElement("span");
+    excerpt.className = "search-result-excerpt";
+    excerpt.innerHTML = item.excerpt || "";
+    const path = document.createElement("span");
+    path.className = "search-result-path";
+    path.textContent = item.url;
+    link.append(title, excerpt, path);
+    searchResults.appendChild(link);
+  }
+}
+
+async function runSearch(rawQuery) {
+  const query = rawQuery.trim();
+  const seq = ++searchSeq;
+  if (!query) {
+    clearResults();
+    setSearchMessage("输入关键词，搜索站内文章标题与正文。");
+    return;
+  }
+  clearResults();
+  setSearchMessage("正在翻找桃花笺…");
+  try {
+    const pf = await loadPagefind();
+    const result = await pf.search(query);
+    if (seq !== searchSeq) return;
+    const top = result.results.slice(0, 6);
+    if (!top.length) {
+      setSearchMessage("没有找到相关的文章，换个关键词试试看。");
+      return;
+    }
+    const data = await Promise.all(top.map((entry) => entry.data()));
+    if (seq !== searchSeq) return;
+    setSearchMessage(`找到 ${result.results.length} 篇相关文章`);
+    renderSearchResults(data);
+  } catch (error) {
+    if (seq !== searchSeq) return;
+    console.warn("[feiye] Pagefind is not available yet:", error);
+    setSearchMessage("搜索索引尚未就绪。请先执行 npm run build，再通过 npm run preview 或部署后的网站访问。");
+  }
+}
+
+let searchTimer = 0;
+function openSearch() {
+  if (!searchPop || !searchBtn || !searchInput) return;
+  setDrawer(false);
+  searchPop.hidden = false;
+  searchBtn.setAttribute("aria-expanded", "true");
+  window.setTimeout(() => searchInput.focus(), 40);
+  if (searchInput.value.trim()) runSearch(searchInput.value);
+}
+
+function closeSearch() {
+  if (!searchPop || !searchBtn) return;
+  if (searchPop.hidden) return;
+  searchPop.hidden = true;
+  searchBtn.setAttribute("aria-expanded", "false");
+}
+
+searchBtn?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (searchPop.hidden) openSearch();
+  else closeSearch();
+});
+searchInput?.addEventListener("input", () => {
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => runSearch(searchInput.value), 170);
+});
+searchInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeSearch();
+    searchBtn.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!searchPop || searchPop.hidden) return;
+  if (!searchPop.contains(event.target) && !searchBtn?.contains(event.target)) closeSearch();
+});
+document.addEventListener("keydown", (event) => {
+  const tag = (event.target?.tagName || "").toLowerCase();
+  const typing = tag === "input" || tag === "textarea" || event.target?.isContentEditable;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    if (searchPop.hidden) openSearch();
+    else searchInput?.focus();
+    return;
+  }
+  if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    openSearch();
+    return;
+  }
+  if (event.key === "Escape") {
+    if (searchPop && !searchPop.hidden) {
+      closeSearch();
+      searchBtn.focus();
+    } else if (drawer && !drawer.hidden) {
+      setDrawer(false);
+    }
+  }
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   Code copy + Markdown copy
+   ────────────────────────────────────────────────────────────────── */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* fall through to execCommand */
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-2000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function flashLabel(button, label, text, ms = 1600) {
+  if (!button || !label) return;
+  const original = button.dataset.originalLabel || label.textContent || "";
+  button.dataset.originalLabel = original;
+  label.textContent = text;
+  button.classList.add("is-copied");
+  window.setTimeout(() => {
+    label.textContent = original;
+    button.classList.remove("is-copied");
+  }, ms);
+}
+
+$$(".prose pre").forEach((pre) => {
+  if (pre.closest("[data-no-copy]")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy-code";
+  button.textContent = "复制代码";
+  button.setAttribute("aria-label", "复制这段代码");
+  button.addEventListener("click", async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const code = pre.querySelector("code");
+    const ok = await copyText(code ? code.innerText : pre.innerText);
+    if (ok) {
+      button.textContent = "已复制 ✓";
+      button.classList.add("is-copied");
+      window.setTimeout(() => {
+        button.textContent = "复制代码";
+        button.classList.remove("is-copied");
+      }, 1600);
+    } else {
+      button.textContent = "复制失败";
+    }
+  });
+  pre.appendChild(button);
+});
+
+const copyMarkdownBtn = $("#copy-markdown");
+if (copyMarkdownBtn) {
+  copyMarkdownBtn.addEventListener("click", async () => {
+    const sourceEl = $("#markdown-source");
+    let source = "";
+    try {
+      source = JSON.parse(sourceEl?.textContent || '""');
+    } catch {
+      source = "";
+    }
+    const label = copyMarkdownBtn.querySelector("span") || copyMarkdownBtn;
+    const ok = await copyText(source);
+    flashLabel(copyMarkdownBtn, label, ok ? "已复制 Markdown ✓" : "复制失败");
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   Reading progress, TOC active link, back-to-top
+   ────────────────────────────────────────────────────────────────── */
+const progress = $("#reading-progress");
+const backToTop = $("#back-to-top");
+const tocLinks = $$(".toc-link");
+const headingPairs = [];
+const seenIds = new Set();
+for (const link of tocLinks) {
+  const href = link.getAttribute("href") || "";
+  const id = decodeURIComponent(href.replace(/^#/, ""));
+  if (!id || seenIds.has(id)) continue;
+  const el = document.getElementById(id);
+  if (!el) continue;
+  seenIds.add(id);
+  headingPairs.push({ id, el });
+}
+
+let scrollTicking = false;
+function updateScrollUI() {
+  if (progress) {
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
+    progress.style.transform = `scaleX(${ratio})`;
+  }
+  if (backToTop) backToTop.classList.toggle("is-visible", window.scrollY > 620);
+  if (tocLinks.length) {
+    let activeId = "";
+    for (const pair of headingPairs) {
+      if (pair.el.getBoundingClientRect().top <= 150) activeId = pair.id;
+      else break;
+    }
+    tocLinks.forEach((link) => {
+      const id = decodeURIComponent((link.getAttribute("href") || "").replace(/^#/, ""));
+      const on = Boolean(activeId) && id === activeId;
+      link.classList.toggle("is-active", on);
+      if (on) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+}
+
+window.addEventListener("scroll", () => {
+  if (scrollTicking) return;
+  scrollTicking = true;
+  window.requestAnimationFrame(() => {
+    updateScrollUI();
+    scrollTicking = false;
+  });
+}, { passive: true });
+
+backToTop?.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   Author avatar · playful left/right wobble on click
+   ────────────────────────────────────────────────────────────────── */
+const avatarButton = $("#avatar-button");
+let avatarWobbleTimer = 0;
+if (avatarButton) {
+  avatarButton.addEventListener("click", () => {
+    avatarButton.classList.remove("is-wobbling");
+    // Force a reflow so repeated clicks retrigger the keyframes.
+    void avatarButton.offsetWidth;
+    avatarButton.classList.add("is-wobbling");
+    window.clearTimeout(avatarWobbleTimer);
+    avatarWobbleTimer = window.setTimeout(() => avatarButton.classList.remove("is-wobbling"), 1150);
+  });
+  avatarButton.addEventListener("animationend", (event) => {
+    if (event.target instanceof Element && event.target.classList.contains("avatar-inner")) {
+      avatarButton.classList.remove("is-wobbling");
+      window.clearTimeout(avatarWobbleTimer);
+    }
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   Homepage background banner · generated + user-provided images
+   ────────────────────────────────────────────────────────────────── */
+const bannerHost = $("#home-banner");
+const bannerDataEl = $("#banner-data");
+let bannerItems = [];
+try {
+  bannerItems = JSON.parse(bannerDataEl?.textContent || "[]");
+} catch {
+  bannerItems = [];
+}
+const bannerLayers = [$("#banner-layer-a"), $("#banner-layer-b")];
+const bannerDots = $$(".banner-dot");
+const bannerTag = $("#banner-tag");
+const bannerName = $("#banner-name");
+const bannerCurrent = $("#banner-current");
+let bannerIndex = 0;
+let activeBannerLayer = 0;
+let bannerToken = 0;
+
+function updateBannerCaption(item, index) {
+  if (bannerTag) bannerTag.textContent = item.tag;
+  if (bannerName) bannerName.textContent = item.name;
+  if (bannerCurrent) bannerCurrent.textContent = pad2(index + 1);
+  bannerDots.forEach((dot, i) => {
+    const on = i === index;
+    dot.classList.toggle("is-active", on);
+    if (on) dot.setAttribute("aria-current", "true");
+    else dot.removeAttribute("aria-current");
+  });
+  const live = $("#banner-live");
+  if (live) live.textContent = `当前背景：${item.name}`;
+}
+
+function applyBanner(index, { instant = false, persist = true } = {}) {
+  if (!bannerHost || !bannerItems.length) return;
+  index = (index + bannerItems.length) % bannerItems.length;
+  bannerIndex = index;
+  const item = bannerItems[index];
+  const incoming = bannerLayers[1 - activeBannerLayer];
+  const outgoing = bannerLayers[activeBannerLayer];
+  if (!incoming || !outgoing) return;
+  const token = ++bannerToken;
+  const reveal = () => {
+    if (token !== bannerToken) return;
+    incoming.alt = item.alt;
+    incoming.classList.add("is-active");
+    outgoing.classList.remove("is-active");
+    incoming.removeAttribute("aria-hidden");
+    outgoing.setAttribute("aria-hidden", "true");
+    activeBannerLayer = 1 - activeBannerLayer;
+    // Caption / dots / saved state follow the image that actually became visible.
+    // This avoids showing a new name while rapid clicks still have an old image fading.
+    updateBannerCaption(item, index);
+    if (persist) storageSet("feiye-banner-index", String(index));
+  };
+  if (instant || incoming.getAttribute("src") === item.src) {
+    incoming.alt = item.alt;
+    incoming.src = item.src;
+    reveal();
+  } else {
+    incoming.alt = item.alt;
+    incoming.onload = reveal;
+    incoming.onerror = reveal;
+    incoming.src = item.src;
+  }
+}
+
+if (bannerHost && bannerItems.length) {
+  $("#banner-prev")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    applyBanner(bannerIndex - 1);
+  });
+  $("#banner-next")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    applyBanner(bannerIndex + 1);
+  });
+  bannerDots.forEach((dot, index) => {
+    dot.addEventListener("click", (event) => {
+      event.stopPropagation();
+      applyBanner(index);
+    });
+  });
+  const bannerViewport = $("#banner-viewport");
+  bannerViewport?.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    applyBanner(bannerIndex + 1);
+  });
+  bannerHost.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      applyBanner(bannerIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      applyBanner(bannerIndex + 1);
+    }
+  });
+  let savedBanner = Number(storageGet("feiye-banner-index"));
+  if (!Number.isInteger(savedBanner) || savedBanner < 0 || savedBanner >= bannerItems.length) savedBanner = 0;
+  applyBanner(savedBanner, { instant: true, persist: false });
+  // Warm the cache once the page is ready so switching feels instant.
+  bannerItems.forEach((item) => {
+    const preload = new Image();
+    preload.src = item.src;
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   Boot
+   ────────────────────────────────────────────────────────────────── */
+tone = body.dataset.tone === "light" ? "light" : "dark";
+if (isHome) {
+  applyScene(current, { instant: true, persist: false });
+} else {
+  updateChrome(scenes[current] || scenes[0]);
+}
+if (hero && canvas && ctx) {
+  if (mqNarrow.matches) window.setTimeout(startPetals, 40);
+  else startPetals();
+}
+updateScrollUI();
+window.requestAnimationFrame(() => document.documentElement.classList.add("is-ready"));

@@ -1,0 +1,30 @@
+{
+  "name": "feiye-huaxin-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "绯夜花信 · 红黑新中式 × 二次元潮流的个人博客（Astro）",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "sync:bili": "node scripts/sync-bilibili.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "katex": "^0.16.22",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.9.3"
+  }
+}

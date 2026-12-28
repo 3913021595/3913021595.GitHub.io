@@ -1,0 +1,104 @@
+---
+import "../styles/global.css";
+import "katex/dist/katex.min.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteConfig } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  active?: string;
+  isHome?: boolean;
+  indexable?: boolean;
+  image?: string;
+}
+const {
+  title,
+  description,
+  active = "",
+  isHome = false,
+  indexable = false,
+  image = "/assets/covers/hello-feiye.webp",
+} = Astro.props;
+const fullTitle = isHome ? title : `${title} · 绯夜花信`;
+const canonical = Astro.url && Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : "";
+const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image;
+const bodyAttrs = indexable ? {} : { "data-pagefind-ignore": "true" };
+---
+<!doctype html>
+<html lang="zh-CN" data-scene="zhumo" data-tone="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b0710" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.author.penName} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="绯夜花信 · RSS" href="/rss.xml" />
+    <meta property="og:type" content={indexable ? "article" : "website"} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="绯夜花信" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <!-- 在首帧绘制前恢复上次选择的主题 / 背景，避免颜色闪烁 -->
+    <script is:inline>
+      (function () {
+        try {
+          var presets = {
+            chixiao: { tone: "dark", accent: "#ffb38f" },
+            zhuqiang: { tone: "dark", accent: "#ffd29b" },
+            qianling: { tone: "dark", accent: "#ffc185" },
+            zhumo: { tone: "light", accent: "#9d1b36" }
+          };
+          // 新首页默认是宣纸暖色（亮色），访客手动切换过的主题会被记住。
+          var id = localStorage.getItem("feiye-scene") || "zhumo";
+          if (!presets[id]) id = "zhumo";
+          var s = presets[id];
+          var r = document.documentElement;
+          r.dataset.scene = id;
+          r.dataset.tone = s.tone;
+          r.style.setProperty("--accent", s.accent);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body data-tone="light" data-scene="zhumo" data-view="desktop" {...bodyAttrs}>
+    <script is:inline>
+      (function () {
+        try {
+          var r = document.documentElement;
+          var b = document.body;
+          b.dataset.tone = r.dataset.tone || "light";
+          b.dataset.scene = r.dataset.scene || "zhumo";
+          b.dataset.view = window.matchMedia("(max-width: 760px)").matches ? "mobile" : "desktop";
+          var accent = r.style.getPropertyValue("--accent");
+          if (accent) b.style.setProperty("--accent", accent);
+        } catch (e) {}
+      })();
+    </script>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    <div class="sr-only" id="scene-live" aria-live="polite"></div>
+    <Header active={active} isHome={isHome} />
+    <main id="main-content" data-pagefind-body={indexable ? "" : undefined}>
+      <slot />
+    </main>
+    <Footer />
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="回到页面顶部">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+    </button>
+    <script>
+      import "../scripts/site.ts";
+    </script>
+  </body>
+</html>

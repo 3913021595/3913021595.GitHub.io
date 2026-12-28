@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import BilibiliSection from "../components/BilibiliSection.astro";
+import bili from "../data/bilibili.json";
+---
+<BaseLayout
+  title="B 站"
+  description="绯夜花信的 B 站连接页：通过公开接口展示 Bilibili 主页资料与投稿。"
+  active="bilibili"
+>
+  <PageIntro
+    kicker="BILIBILI · 公开主页"
+    title="另一处落脚"
+    description="视频先放在 B 站。这里接住公开的头像、签名和投稿，让博客与那一边的小小世界保持一点联系。"
+  >
+    <div class="page-meta">
+      <span><span class="dot"></span>UID {bili.uid}</span>
+      <span><span class="dot"></span>{bili.videos.length} 个公开投稿</span>
+      <span><span class="dot"></span>只读取公开信息</span>
+    </div>
+  </PageIntro>
+  <BilibiliSection standalone />
+</BaseLayout>

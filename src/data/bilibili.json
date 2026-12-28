@@ -1,0 +1,78 @@
+{
+  "uid": "3546934027488030",
+  "syncedAt": "2026-12-27T12:20:17.179Z",
+  "profile": {
+    "uid": "3546934027488030",
+    "name": "容易出覅好吃",
+    "face": "https://i0.hdslb.com/bfs/face/9bc82f92f35d172d8450b16e3d61a271362fbed1.jpg",
+    "faceLocal": "/bili/avatar.webp",
+    "sign": "大小姐驾到，统统闪开！",
+    "level": 4,
+    "vipLabel": "年度大会员",
+    "fans": 2,
+    "following": 24,
+    "archiveCount": 2,
+    "likes": 2,
+    "spaceUrl": "https://space.bilibili.com/3546934027488030"
+  },
+  "videos": [
+    {
+      "bvid": "BV1ihY265Eqc",
+      "aid": "117252993189406",
+      "title": "【容易出覅好吃】最新视频来袭，快来看看吧！",
+      "description": "",
+      "publishedAt": "2026-09-11T14:59:15.000Z",
+      "pubdate": 1789138755,
+      "duration": 12,
+      "cover": "https://i2.hdslb.com/bfs/archive/8f3c05baadb6439dfa2c57e36a794326093b87ff.jpg",
+      "coverLocal": "/bili/covers/BV1ihY265Eqc.webp",
+      "category": "",
+      "url": "https://www.bilibili.com/video/BV1ihY265Eqc/",
+      "stats": {
+        "views": 3,
+        "danmaku": 0,
+        "likes": 0,
+        "coins": 0,
+        "favorites": 0,
+        "shares": 0,
+        "replies": 0
+      }
+    },
+    {
+      "bvid": "BV1LaY26CE7J",
+      "aid": "117252976346610",
+      "title": "【容易出覅好吃】第一支视频求三连！",
+      "description": "",
+      "publishedAt": "2026-09-11T14:58:19.000Z",
+      "pubdate": 1789138699,
+      "duration": 12,
+      "cover": "https://i2.hdslb.com/bfs/archive/8f3c05baadb6439dfa2c57e36a794326093b87ff.jpg",
+      "coverLocal": "/bili/covers/BV1ihY265Eqc.webp",
+      "category": "",
+      "url": "https://www.bilibili.com/video/BV1LaY26CE7J/",
+      "stats": {
+        "views": 12,
+        "danmaku": 0,
+        "likes": 0,
+        "coins": 0,
+        "favorites": 0,
+        "shares": 0,
+        "replies": 0
+      }
+    }
+  ],
+  "live": {
+    "isLive": false,
+    "roomId": 0,
+    "title": "",
+    "url": ""
+  },
+  "source": {
+    "profile": "bilibili public card + relation",
+    "videoList": "cache+seed",
+    "note": "公开接口有匿名频率风控；同步失败时保留本地快照。"
+  },
+  "warnings": [
+    "投稿列表接口触发风控（-352），使用已有快照兜底"
+  ]
+}

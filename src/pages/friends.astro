@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import { friends } from "../data/friends";
+import bili from "../data/bilibili.json";
+---
+<BaseLayout
+  title="友链"
+  description="绯夜花信的友情链接与灵感来源；欢迎来交换友链。"
+  active="friends"
+>
+  <PageIntro
+    kicker="FRIENDS · 友情链接"
+    title="一路同行的站点"
+    description="互联网很大，能遇见几个气味相投的角落已经很幸运。这里放着启发过这间小站的地方，也留着给未来朋友的空椅子。"
+  >
+    <a class="friend-hero-cta" href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">
+      来 B 站找我聊聊
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"></path></svg>
+    </a>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="friend-grid">
+        {friends.map((friend) => (
+          <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer">
+            <span class="friend-avatar" aria-hidden="true">{friend.avatar}</span>
+            <span class="friend-text">
+              <strong>{friend.name}</strong>
+              <p>{friend.description}</p>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"></path></svg>
+          </a>
+        ))}
+      </div>
+      <p class="friend-note">
+        友链位还在慢慢添置。如果你也经营着一个小站，想交换友链，欢迎到我的 B 站主页留言；也可以在 <code>src/data/friends.ts</code> 里自行添加。互链时请说明站点名称、链接和一句介绍即可。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

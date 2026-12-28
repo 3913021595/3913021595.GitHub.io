@@ -1,0 +1,70 @@
+---
+import { banners } from "../data/banners";
+
+const total = banners.length;
+const pad = (value: number) => String(value).padStart(2, "0");
+const initial = banners[0];
+const data = JSON.stringify(banners).replace(/</g, "\\u003c");
+---
+<section
+  class="home-banner"
+  id="home-banner"
+  data-banner-host
+  tabindex="0"
+  aria-roledescription="carousel"
+  aria-label="可切换的首页背景图：点击图片或使用左右方向键切换"
+>
+  <div class="banner-viewport" id="banner-viewport" title="点击图片切换下一张">
+    <img
+      class="banner-img is-active"
+      id="banner-layer-a"
+      src={initial.src}
+      alt={initial.alt}
+      width="2400"
+      height="960"
+      fetchpriority="high"
+      decoding="async"
+      draggable="false"
+    />
+    <img
+      class="banner-img"
+      id="banner-layer-b"
+      alt=""
+      aria-hidden="true"
+      width="2400"
+      height="960"
+      decoding="async"
+      draggable="false"
+    />
+    <div class="banner-overlay" aria-hidden="true"></div>
+
+    <div class="banner-caption" aria-live="polite" aria-atomic="true">
+      <span class="banner-tag" id="banner-tag">{initial.tag}</span>
+      <p class="banner-name" id="banner-name">{initial.name}</p>
+    </div>
+
+    <span class="banner-counter" aria-hidden="true"><span>BANNER</span> <b id="banner-current">{pad(1)}</b> / {pad(total)}</span>
+
+    <button class="banner-arrow banner-arrow--prev" id="banner-prev" type="button" aria-label="上一张背景图">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"></path></svg>
+    </button>
+    <button class="banner-arrow banner-arrow--next" id="banner-next" type="button" aria-label="下一张背景图">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"></path></svg>
+    </button>
+
+    <div class="banner-dots" role="group" aria-label="选择背景图">
+      {banners.map((item, index) => (
+        <button
+          class:list={["banner-dot", { "is-active": index === 0 }]}
+          type="button"
+          data-banner-index={index}
+          aria-label={`${pad(index + 1)} · ${item.name}`}
+          aria-current={index === 0 ? "true" : undefined}
+          title={`${pad(index + 1)} · ${item.name}`}
+        ></button>
+      ))}
+    </div>
+  </div>
+  <p class="sr-only" id="banner-live" aria-live="polite">当前背景：{initial.name}</p>
+  <script type="application/json" id="banner-data" set:html={data}></script>
+</section>

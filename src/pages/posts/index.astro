@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getPublishedPosts, collectCategories, categoryUrl } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const categories = collectCategories(posts);
+---
+<BaseLayout
+  title="文章"
+  description="绯夜花信的全部文章：算法题解、学习笔记、工具折腾与生活随笔。"
+  active="posts"
+>
+  <PageIntro
+    kicker="ALL NOTES · 全部文章"
+    title="落笔成花"
+    description="把读懂的东西讲出来，把走过的弯路留下来。这里目前收着一些算法笔记和示例文章，之后会慢慢添上更多。"
+  >
+    <div class="page-meta">
+      <span><span class="dot"></span>{posts.length} 篇文章</span>
+      <span><span class="dot"></span>{categories.length} 个分类</span>
+      <span><span class="dot"></span>持续更新中</span>
+    </div>
+  </PageIntro>
+
+  <section class="page-section tint" aria-label="文章列表">
+    <div class="latest-inner">
+      <nav class="filters-row" aria-label="按分类筛选">
+        <span class="filter-label">分类</span>
+        <a class="filter-chip is-active" href="/posts/">全部 <small>{posts.length}</small></a>
+        {categories.map((cat) => (
+          <a class="filter-chip" href={categoryUrl(cat.name)}>{cat.name} <small>{cat.count}</small></a>
+        ))}
+        <a class="filter-chip" href="/tags/">标签索引 →</a>
+      </nav>
+      <div class="notes-grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import { formatDate, getPublishedPosts, groupPostsByYear, postUrl } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const groups = groupPostsByYear(posts);
+---
+<BaseLayout
+  title="归档"
+  description="循着时间线翻看绯夜花信的全部文章。"
+  active="archives"
+>
+  <PageIntro
+    kicker="ARCHIVE · 时间线"
+    title="时间的书签"
+    description="日子被折成一枚枚书签，夹在写过的东西里。回头翻看时，才知道自己已经走了多远。"
+  >
+    <div class="page-meta"><span><span class="dot"></span>{posts.length} 篇文章</span><span><span class="dot"></span>跨越 {groups.length} 个年份</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="archive-wrap">
+      {groups.map((group) => (
+        <section aria-labelledby={`year-${group.year}`}>
+          <h2 class="timeline-year" id={`year-${group.year}`}>
+            {group.year}<small>{group.posts.length} ENTRIES</small>
+          </h2>
+          <div class="timeline-list">
+            {group.posts.map((post) => (
+              <a class="timeline-item" href={postUrl(post)}>
+                <time datetime={formatDate(post.data.publishedAt, "iso")}>{formatDate(post.data.publishedAt).slice(5)}</time>
+                <span class="timeline-item-title">{post.data.title}</span>
+                <span class="timeline-item-cat">{post.data.category}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

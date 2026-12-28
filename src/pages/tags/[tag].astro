@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import PostCard from "../../components/PostCard.astro";
+import {
+  collectTags,
+  getPublishedPosts,
+  tagUrl,
+  type PostEntry,
+} from "../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = collectTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.name },
+    props: { tag: tag.name, posts: tag.posts },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: PostEntry[];
+}
+const { tag, posts } = Astro.props;
+const tags = collectTags(await getPublishedPosts());
+---
+<BaseLayout
+  title={`标签 · ${tag}`}
+  description={`带有「${tag}」标签的全部文章，共 ${posts.length} 篇。`}
+  active="tags"
+>
+  <PageIntro
+    kicker="TAG · 标签"
+    title={tag}
+    titleClass="tag-hero-title"
+    description={`带有这个标签的文章有 ${posts.length} 篇。相似的念头，总会再次相遇。`}
+  >
+    <div class="page-meta"><span><span class="dot"></span>{posts.length} 篇文章</span><span><span class="dot"></span>按时间排序</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <a class="tax-back" href="/tags/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        返回标签索引
+      </a>
+      <nav class="filters-row" aria-label="切换标签">
+        <span class="filter-label">标签</span>
+        {tags.map((item) => (
+          <a class:list={["filter-chip", { "is-active": item.name === tag }]} href={tagUrl(item.name)} aria-current={item.name === tag ? "page" : undefined}>
+            #{item.name} <small>{item.count}</small>
+          </a>
+        ))}
+      </nav>
+      <div class="notes-grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

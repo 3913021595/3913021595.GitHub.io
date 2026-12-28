@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import { getPublishedPosts, collectCategories, categoryUrl } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const categories = collectCategories(posts);
+---
+<BaseLayout
+  title="分类"
+  description="按分类浏览绯夜花信的文章：算法题解、学习笔记、随笔与更多。"
+  active="categories"
+>
+  <PageIntro
+    kicker="CATEGORIES · 分类"
+    title="循类而读"
+    description="把文章放回各自的抽屉里。想刷题就去看题解，想随便翻翻就去随笔里坐一会儿。"
+  >
+    <div class="page-meta"><span><span class="dot"></span>{categories.length} 个分类</span><span><span class="dot"></span>{posts.length} 篇文章</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="taxonomy-grid">
+        {categories.map((cat) => (
+          <a class="tax-card" href={categoryUrl(cat.name)}>
+            <span class="tax-symbol" aria-hidden="true">{cat.name.slice(0, 1)}</span>
+            <span>
+              <span class="tax-name">{cat.name}</span>
+              <span class="tax-count">{cat.count} 篇文章 · 进入分类</span>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

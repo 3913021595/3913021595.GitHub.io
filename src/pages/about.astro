@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import bili from "../data/bilibili.json";
+import { siteConfig } from "../data/site";
+import { collectCategories, collectTags, getPublishedPosts } from "../utils/posts";
+
+const posts = await getPublishedPosts();
+const categoryCount = collectCategories(posts).length;
+const tagCount = collectTags(posts).length;
+const avatar = bili.profile.faceLocal || bili.profile.face;
+const { author } = siteConfig;
+---
+<BaseLayout
+  title="关于"
+  description="关于绯夜花信：为什么写、写什么，以及这间小站的名字、颜色和技术。"
+  active="about"
+>
+  <PageIntro
+    kicker="ABOUT · 关于"
+    title="关于这间小站"
+    description="这里是一间用文字和花瓣搭起来的小房间。没有门牌号，推门进来就是客人。"
+  >
+    <div class="page-meta"><span><span class="dot"></span>{posts.length} 篇文章</span><span><span class="dot"></span>{categoryCount} 个分类</span><span><span class="dot"></span>{tagCount} 个标签</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="about-grid">
+        <div class="about-copy">
+          <h2>你好，欢迎来到绯夜花信</h2>
+          <p>你好，我是 <strong>{author.penName}</strong>，{author.bio}，IP 属地{author.location}。这里是 <strong>绯夜花信</strong>，一个用来放思考的地方。它可能是一道题的题解，一段读书笔记，也可能只是某天晚上突然冒出来的一个念头。</p>
+          <p>我理想中的博客不该是一个只放“已经想明白了的答案”的展示柜。它更像一个数字花园：有的花开了，有的还只是芽；有些文章以后会被补全，有些观点也许会被我自己推翻。都没有关系，重要的是它们真实地生长过。</p>
+          <h2>名字与颜色</h2>
+          <p><strong>绯夜</strong>是底色：墨黑、酒红、朱砂，像宫墙的暗部，也像深夜屏幕的光。<strong>花信</strong>是风：桃花从檐角掠过，落在标题上，也落在没写完的代码里。</p>
+          <p>四张原创背景可以在首页自由切换：赤霄花月、朱墙月洞、千灯夜巷、宣纸朱墨。最后一张是亮色模式，也像一张被朱砂和淡墨轻轻染过的宣纸。</p>
+          <h2>这里记录什么</h2>
+          <ul>
+            <li><strong>算法与学习笔记：</strong>把一道题从“看懂”讲到“能讲给别人听”。</li>
+            <li><strong>折腾记录：</strong>工具、代码、审美，以及一些不务正业的小实验。</li>
+            <li><strong>生活随笔：</strong>那些不一定要正确、但很值得记下来的感受。</li>
+          </ul>
+          <h2>关于技术</h2>
+          <p>这间小站用 <strong>Astro</strong> 构建，输出为纯静态页面。文章用 Markdown / MDX 编写，支持代码高亮、一键复制、KaTeX 数学公式和自动目录；站内搜索由 Pagefind 在浏览器本地完成。</p>
+          <p>桃花花瓣是浏览器实时绘制的 Canvas 动画，不是视频。它尊重系统的“减少动态效果”设置，手机端也会自动减少花瓣数量。B 站内容通过公开接口同步为本地快照，不需要登录，也不读取任何非公开信息。</p>
+          <h2>联系我</h2>
+          <p>目前先在 B 站落脚，账号是「{bili.profile.name}」。<a href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">去 B 站主页看看 →</a></p>
+          <p>也可以写信给我：<a href={`mailto:${author.email}`}>{author.email}</a>。平时在辽宁一带活动，欢迎交流算法、学习方法，或者只是来打个招呼。</p>
+          <p>如果以后这里有了留言簿，希望它能成为一个温柔的地方：可以不同意我的观点，但请对具体的人保持善意。</p>
+        </div>
+
+        <aside class="about-aside" aria-label="站点信息">
+          <div class="about-card">
+            <h2 class="about-card-title">SITE FACTS</h2>
+            <dl class="about-facts">
+              <div><dt>文章</dt><dd>{posts.length}</dd></div>
+              <div><dt>分类</dt><dd>{categoryCount}</dd></div>
+              <div><dt>标签</dt><dd>{tagCount}</dd></div>
+              <div><dt>背景</dt><dd>04</dd></div>
+            </dl>
+          </div>
+          <div class="about-card">
+            <h2 class="about-card-title">BILIBILI</h2>
+            <a class="about-bili" href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">
+              <img src={avatar} width="52" height="52" alt={`${bili.profile.name} 的 B 站头像`} loading="lazy" />
+              <span>{bili.profile.name}<small>UID {bili.profile.uid} · 查看主页 ↗</small></span>
+            </a>
+            <a class="btn btn-primary" href={bili.profile.spaceUrl} target="_blank" rel="noopener noreferrer">去 B 站主页</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

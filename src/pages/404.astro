@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="404 · 迷路了"
+  description="你访问的页面不在这里。也许它被风吹走了，回首页或文章列表再找找看。"
+>
+  <section class="not-found">
+    <div class="not-found-inner">
+      <p class="not-found-code">404 · PAGE NOT FOUND</p>
+      <h1 class="not-found-title">这一页，被风吹走了。</h1>
+      <p class="not-found-desc">桃花也许落在了别处。不如回到首页，或者去文章列表里慢慢翻一翻。</p>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href="/">
+          回到首页
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+        </a>
+        <a class="btn btn-ghost" href="/posts/"><span class="play" aria-hidden="true"></span>看看文章</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

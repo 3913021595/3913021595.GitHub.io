@@ -1,0 +1,16 @@
+---
+import BrandMark from "./BrandMark.astro";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="footer-inner">
+    <a class="brand footer-brand" href="/#top" aria-label="绯夜花信 · 回到首页">
+      <BrandMark />
+      绯夜花信 <small>FEIYE HUAXIN</small>
+    </a>
+    <p class="footer-note">
+      © {year} 绯夜花信 · 桃花落在纸上，也落在代码里。
+      <a href="/rss.xml">RSS</a><span> · </span><a href="/archives/">归档</a><span> · </span><a href="/about/">关于</a>
+    </p>
+  </div>
+</footer>

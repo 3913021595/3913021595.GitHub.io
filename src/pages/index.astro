@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeBanner from "../components/HomeBanner.astro";
+import HomeProfile from "../components/HomeProfile.astro";
+import HomeFeed from "../components/HomeFeed.astro";
+import BilibiliSection from "../components/BilibiliSection.astro";
+import { collectCategories, collectTags, getPublishedPosts } from "../utils/posts";
+import { siteConfig } from "../data/site";
+
+const posts = await getPublishedPosts();
+const categories = collectCategories(posts);
+const tags = collectTags(posts);
+const { author } = siteConfig;
+---
+<BaseLayout
+  title={`${author.penName} · 绯夜花信｜${author.bio}的算法与生活笔记`}
+  description={`${author.penName}的个人博客「绯夜花信」。${author.bio}，来自${author.location}。记录算法题解、学习笔记、B 站投稿与偶尔的胡思乱想。`}
+  active="home"
+  isHome
+  image="/assets/avatar-author.webp"
+>
+  <section class="home-stage" id="top" data-petal-host aria-label="首页：博主资料与文章">
+    <canvas id="petal-canvas" aria-hidden="true"></canvas>
+    <HomeBanner />
+    <div class="home-layout">
+      <HomeProfile postCount={posts.length} categoryCount={categories.length} tagCount={tags.length} />
+      <HomeFeed posts={posts} />
+    </div>
+  </section>
+
+  <BilibiliSection />
+</BaseLayout>

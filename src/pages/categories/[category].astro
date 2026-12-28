@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import PostCard from "../../components/PostCard.astro";
+import {
+  categoryUrl,
+  collectCategories,
+  getPublishedPosts,
+  type PostEntry,
+} from "../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const categories = collectCategories(posts);
+  return categories.map((cat) => ({
+    params: { category: cat.name },
+    props: { category: cat.name, posts: cat.posts },
+  }));
+}
+
+interface Props {
+  category: string;
+  posts: PostEntry[];
+}
+const { category, posts } = Astro.props;
+const categories = collectCategories(await getPublishedPosts());
+---
+<BaseLayout
+  title={`分类 · ${category}`}
+  description={`「${category}」分类下的全部文章，共 ${posts.length} 篇。`}
+  active="categories"
+>
+  <PageIntro
+    kicker="CATEGORY · 分类"
+    title={category}
+    titleClass="category-hero-title"
+    description={`这里收着「${category}」分类下的 ${posts.length} 篇文章。每一篇，都是在这个方向上多走的一小步。`}
+  >
+    <div class="page-meta"><span><span class="dot"></span>{posts.length} 篇文章</span><span><span class="dot"></span>按时间排序</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <a class="tax-back" href="/categories/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        返回全部分类
+      </a>
+      <nav class="filters-row" aria-label="切换分类">
+        <span class="filter-label">分类</span>
+        {categories.map((cat) => (
+          <a class:list={["filter-chip", { "is-active": cat.name === category }]} href={categoryUrl(cat.name)} aria-current={cat.name === category ? "page" : undefined}>
+            {cat.name} <small>{cat.count}</small>
+          </a>
+        ))}
+      </nav>
+      <div class="notes-grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

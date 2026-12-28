@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import { getPublishedPosts, collectTags, tagUrl } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+const maxCount = Math.max(1, ...tags.map((t) => t.count));
+function weight(count: number) {
+  if (count >= Math.max(3, maxCount)) return 3;
+  if (count >= 2) return 2;
+  return 1;
+}
+---
+<BaseLayout
+  title="标签"
+  description="绯夜花信的全部文章标签：数论、动态规划、二分、C++、博客与更多。"
+  active="tags"
+>
+  <PageIntro
+    kicker="TAGS · 标签索引"
+    title="词的星图"
+    description="每一个标签都是一颗小星星。顺着它们之间的引力，常常能从一道题走到另一道题。"
+  >
+    <div class="page-meta"><span><span class="dot"></span>{tags.length} 个标签</span><span><span class="dot"></span>{posts.length} 篇文章</span></div>
+  </PageIntro>
+  <section class="page-section tint">
+    <div class="latest-inner">
+      <div class="tag-cloud">
+        {tags.map((tag) => (
+          <a class:list={["cloud-tag", `cloud-weight-${weight(tag.count)}`]} href={tagUrl(tag.name)}>
+            #{tag.name} <small>{tag.count}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
