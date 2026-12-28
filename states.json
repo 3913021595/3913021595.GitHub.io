@@ -1,0 +1,89 @@
+{
+  "project": {
+    "name": "绯夜花信",
+    "englishName": "FEIYE HUAXIN",
+    "status": "completed",
+    "version": "第 0 版",
+    "tag": "v0",
+    "completedAt": "2026-12-28",
+    "author": "容易出覅吃",
+    "bio": "大二菜鸟ACMer",
+    "location": "辽宁",
+    "email": "3913021595@qq.com"
+  },
+  "site": {
+    "url": "https://3913021595.github.io/",
+    "platform": "GitHub Pages",
+    "httpsForced": true,
+    "online": true,
+    "lastCheckedStatus": 200
+  },
+  "repository": {
+    "url": "https://github.com/3913021595/3913021595.GitHub.io",
+    "branch": "main",
+    "releaseCommit": "46f07800e935d0b15828015be7c0b1fd6b3ed756",
+    "latestCommit": "e459bad",
+    "latestCommitMessage": "docs: 编写 AGENTS.md 维护指南",
+    "workingTree": "clean"
+  },
+  "delivered": [
+    "首页：顶部导航、可切换背景横幅、作者名片、置顶文章与文章列表、B 站公开动态区",
+    "10 张可切换背景横幅：4 张原创场景 + 6 张用户提供插画",
+    "作者名片：头像点击摇摆、社交链接、文章/分类/标签实时统计",
+    "个人兴趣栏：原神 UID 349334483、LV 55；暗区突围 UID 12816463725、LV 30",
+    "亮色/暗色主题、Canvas 花瓣雨、桌面与手机响应式布局",
+    "5 篇示例文章，3 个分类，13 个标签",
+    "Markdown 文章、代码高亮与复制、KaTeX 公式、自动目录、分类、标签、归档、全文搜索、RSS",
+    "B 站公开资料与投稿快照（UID 3546934027488030）",
+    "GitHub Actions：GitHub Pages 自动部署与 B 站定时同步",
+    "维护文档 AGENTS.md（20 章）与 README"
+  ],
+  "verification": {
+    "astroCheck": "0 errors, 0 warnings, 0 hints",
+    "builtPages": 30,
+    "pagefind": {
+      "pages": 5,
+      "words": 2022
+    },
+    "internalLinks": {
+      "checked": 1057,
+      "broken": 0,
+      "missingAnchors": 0
+    },
+    "assets": {
+      "banners": 10,
+      "gameIcons": 2
+    },
+    "distSizeMB": 5.48,
+    "browserChecked": [
+      "亮色主题",
+      "暗色主题",
+      "桌面布局",
+      "手机布局",
+      "横幅切换",
+      "头像摇摆",
+      "个人兴趣栏",
+      "B 站区"
+    ],
+    "onlineChecked": [
+      "首页 HTTP 200",
+      "横幅图片 200",
+      "游戏图标 200",
+      "Pagefind 资源 200",
+      "文章详情页 200"
+    ]
+  },
+  "documents": {
+    "agents": [
+      "Git/AGENTS.md",
+      "feiye-blog/AGENTS.md"
+    ],
+    "readme": "README.md"
+  },
+  "pending": [],
+  "notes": [
+    "示例文章和部分文案为占位内容，后续可替换。",
+    "横幅插画、角色与游戏图标版权归原权利人，公开使用前需确认授权。",
+    "本地 Git 推送依赖 VPN/代理（127.0.0.1:12450）；GitHub Actions 在云端运行，不依赖本地 VPN。"
+  ]
+}
