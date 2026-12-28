@@ -2,7 +2,7 @@
 
 ## 2026-12-28 · 绯夜花信（第 2 版 / v2）
 
-**状态**：已完成本地提交（功能提交 `df4588a` + 本文档提交，annotated tag `v2` 已打好）；待开启 VPN 推送上线（流程见 AGENTS.md §21）。线上当前仍为第 1 版（`v1`）。
+**状态**：已上线（第 2 版）。本地提交（功能提交 `df4588a` + 文档提交）、annotated tag `v2`、`main` 推送、GitHub Actions 部署、线上验证均已完成。
 
 ### 第 2 版新增
 
@@ -20,7 +20,7 @@
 
 ### 发布信息
 
-- 线上地址：https://3913021595.github.io/（当前线上为第 1 版，推送部署后更新为第 2 版）
+- 线上地址：https://3913021595.github.io/（已部署第 2 版）
 - 仓库：https://github.com/3913021595/3913021595.GitHub.io
 - 分支：main
 - 版本：第 2 版（标签 `v2`，功能提交 `df4588a2bdbedae46b5f3d1f86c29f184098b4e3`）
@@ -32,4 +32,4 @@
 - 构建：62 个页面（中文 31 + 英文 31）；Pagefind 索引 5 篇中文文章、2022 词（留言箱/英文页不进索引，符合预期）。
 - 构建产物抽查：中英留言箱页面（引导语、Twikoo 占位、导航「留言/Guestbook」、语言切换目标 `/guestbook/` ↔ `/en/guestbook/`）、中英文章页评论区与 giscus 占位均存在。
 - 浏览器验收（Chrome，preview :4321）：banner 20 秒自动前进 2 张、标题计数同步；今日花签卡片出现并可关闭；留言箱页面正常；文章页 giscus iframe（giscus.app/zh-CN/widget）真实加载，显示「0 条评论 / 使用 GitHub 登录」空状态，明暗切换时评论框同步换肤（浅色/深色截图均确认）。
-- 线上验证：待 `v2` 推送部署后进行（Twikoo 后端部署并填入 envId 后需复测真实留言组件）。
+- 线上验收（推送部署后，Chrome 实测）：`/`、`/guestbook/`、`/en/guestbook/`、`/posts/linear-sieve/`、`/en/posts/linear-sieve/` 均 HTTP 200；首页含「留言」导航；文章页 giscus iframe 线上正常加载（zh-CN 界面、0 条评论空状态）；`/guestbook/` 显示 Twikoo 指引占位与「留言」导航高亮。Twikoo 后端部署并填入 envId 后需复测真实留言组件。

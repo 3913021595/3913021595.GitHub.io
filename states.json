@@ -19,14 +19,14 @@
     "lastCheckedStatus": 200,
     "languages": ["zh", "en"],
     "englishUrl": "https://3913021595.github.io/en/",
-    "onlineVersion": "第 1 版（v1）；第 2 版待推送部署"
+    "onlineVersion": "第 2 版（v2，已部署上线）"
   },
   "repository": {
     "url": "https://github.com/3913021595/3913021595.GitHub.io",
     "branch": "main",
     "codeCommit": "df4588a2bdbedae46b5f3d1f86c29f184098b4e3",
     "codeCommitMessage": "feat: 新增 Banner 自动轮播、今日花签彩蛋、giscus 文章评论与留言箱（Twikoo）",
-    "workingTree": "clean（文档提交后；推送前状态）"
+    "workingTree": "clean"
   },
   "delivered": [
     "首页：顶部导航（含「留言」入口）、可切换背景横幅（9 秒自动轮播）、作者名片、置顶文章与文章列表、B 站公开动态区",
@@ -93,6 +93,14 @@
       "giscus 明暗换肤：点击 #tone-toggle 后 iframe 在浅色/深色间切换正常",
       "中英留言箱语言切换目标 /guestbook/ ↔ /en/guestbook/ 均存在"
     ],
+    "onlineChecked": [
+      "首页 HTTP 200（含「留言」导航与 /guestbook/ 链接）",
+      "第 2 版五页均 200：/、/guestbook/、/en/guestbook/、/posts/linear-sieve/、/en/posts/linear-sieve/",
+      "线上文章页 giscus iframe 正常加载（zh-CN 界面、0 条评论空状态）",
+      "线上 /guestbook/ 显示 Twikoo 部署指引占位与「留言」导航高亮",
+      "英文首页 /en/ HTTP 200 且为英文界面",
+      "Pagefind 资源与文章详情页可访问"
+    ],
     "previousRun": {
       "internalLinks": { "checked": 2332, "broken": 0, "missingAnchors": 0 },
       "languageToggle": { "checkedPages": 60, "brokenTargets": 0 },
@@ -114,8 +122,7 @@
     "state": "states.json"
   },
   "pending": [
-    "提交并推送第 2 版（推送前提醒用户开启 VPN），打 annotated tag v2，部署后线上验证（含 giscus 线上加载）",
-    "Twikoo 后端部署与 envId 填入（见 comments.pendingSetup）"
+    "Twikoo 后端部署与 envId 填入（Vercel 手机验证被限流 12 小时后重试；部署好把后端地址填入 config 并重新构建推送）"
   ],
   "notes": [
     "英文版只翻译界面，不翻译文章正文、分类名与标签名；英文文章页不进入 Pagefind 索引，英文界面搜索返回中文文章结果。",

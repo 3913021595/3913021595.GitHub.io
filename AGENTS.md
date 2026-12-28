@@ -25,7 +25,7 @@
 - GitHub 仓库：<https://github.com/3913021595/3913021595.GitHub.io>
 - 仓库名大小写规范：GitHub 会提示 `3913021595.GitHub.io`，本地 `origin` 已使用这个规范地址。GitHub Pages 域名始终是小写 `3913021595.github.io`。
 - 默认分支：`main`
-- 当前发布基线：**第 2 版，标签 `v2`（功能提交 `df4588a`，已完成本地提交，待推送上线）**：Banner 自动轮播、今日花签彩蛋、giscus 文章评论、留言箱（Twikoo）。
+- 当前发布基线：**第 2 版，标签 `v2`（功能提交 `df4588a`），已推送并由 GitHub Pages 部署上线**：Banner 自动轮播、今日花签彩蛋、giscus 文章评论（已启用）、留言箱（Twikoo，占位待部署后端）。
   - 第 0 版（标签 `v0`，提交 `46f07800e935d0b15828015be7c0b1fd6b3ed756`）：新版首页、可切换背景横幅、个人兴趣栏、初始博客功能、GitHub Pages 工作流。
   - 第 1 版（标签 `v1`，功能提交 `6227059`）：中英文界面切换（`/en/` 路由、顶栏/抽屉语言入口、界面文案字典、hreflang、英文横幅文案）。
   - 第 2 版的评论/留言功能是「先上线占位、后补参数」：giscus 与 Twikoo 的参数填入 `src/data/comments.ts` 后重新构建即自动启用，无需改组件（见 §6.2）。
@@ -145,7 +145,7 @@ npm run sync:bili  # 手动同步 B 站公开快照
   - 参数（repoId / categoryId）填齐时渲染 `#giscus-host`；`site.ts` 注入 `https://giscus.app/client.js`，`data-lang` 按 `<html lang>` 取 `zh-CN` / `en`，`data-theme` 按站点明暗取 `light` / `dark_dimmed`；`updateChrome` 里的 `syncGiscusTheme()` 在切换明暗时对已加载 iframe postMessage 换肤。
   - 参数为空时组件渲染中英文部署指引占位框（`commentsSetupHint`），不注入脚本。
   - **一次性启用步骤**：仓库 Settings 开启 Discussions → 安装 giscus App（<https://github.com/apps/giscus>）→ 在 Discussions 新建 Announcements 分类（只有维护者能开新帖，防灌水）→ 到 <https://giscus.app> 用仓库生成 repoId / categoryId → 填入 `src/data/comments.ts` → 重新构建。
-  - **当前状态（2026-12-28）**：giscus 已启用——repoId `R_kgDOWkXNdA`、categoryId `DIC_kwDOWkXNdM4DOkWC` 已填入 `src/data/comments.ts`；本地 preview 实测文章页 iframe（`giscus.app/zh-CN/widget`）正常加载，显示「0 条评论 / 使用 GitHub 登录」空状态，明暗切换时换肤正常；线上待推送部署后验证。
+  - **当前状态（2026-12-28）**：giscus 已启用——repoId `R_kgDOWkXNdA`、categoryId `DIC_kwDOWkXNdM4DOkWC` 已填入 `src/data/comments.ts`；本地 preview 实测文章页 iframe（`giscus.app/zh-CN/widget`）正常加载，显示「0 条评论 / 使用 GitHub 登录」空状态，明暗切换时换肤正常；线上（v2 部署后）同样实测通过。
 - 留言箱（Twikoo，自部署后端）：
   - 路由 `/guestbook/` 与 `/en/guestbook/`（`guestbook.astro`）：「给作者的话」+ 隐私说明（留言记录内容/时间/笔名/邮箱，IP 仅站长后台可见）+ Twikoo 留言组件。访客无需注册，填笔名 + 邮箱即可留言。
   - envId 非空时 `site.ts` 从 jsdelivr（`twikoo@1.6`）加载 `twikoo.all.min.js` 并 `twikoo.init({ envId, el: "#twikoo-host", lang })`；envId 为空时显示部署指引占位框（`twikooSetupHint`）。
@@ -444,7 +444,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 ## 16. Git、代理、凭据与本机环境
 
-- 规范 Git 仓库目录：`Git\`；`git -C Git status` 干净；`main` 跟踪 `origin/main`；现有 annotated tag：`v0`（初始版本，提交 `46f0780...`）、`v1`（中英文界面，功能提交 `6227059`）与 `v2`（第 2 版交互，功能提交 `df4588a`）；`git push origin main`、`git push origin v0`、`git push origin v1` 均已成功（`v2` 待推送）。
+- 规范 Git 仓库目录：`Git\`；`git -C Git status` 干净；`main` 跟踪 `origin/main`；现有 annotated tag：`v0`（初始版本，提交 `46f0780...`）、`v1`（中英文界面，功能提交 `6227059`）与 `v2`（第 2 版交互，功能提交 `df4588a`）；`git push origin main`、`git push origin v0`、`git push origin v1`、`git push origin v2` 均已成功。
 - 本机终端直连 GitHub 的 HTTPS 曾 `Recv failure: Connection was reset`；开启 VPN 后系统代理为 `http://127.0.0.1:12450`，并且只在 `Git\.git\config`（local）里配置了：
 
   ```text
@@ -468,6 +468,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 - `npm run build` 通过：最近产出 62 个静态 HTML 页面（中文 31 + 英文 31，含中英文留言箱各 1 页）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
 - 第 2 版交互验收（Chrome，本地 preview :4321）：首页 banner 无操作等待 20 秒计数 01 → 03、标题同步（9 秒自动轮播正常）；点头像出现「✦ 今日花签」浮动卡片（摇摆动效同现，9 秒自动消失）；`/guestbook/` 显示「给作者的话」「亲爱的访客…」引导与 Twikoo 部署指引占位，顶栏出现「留言」导航；`/posts/linear-sieve/` 底部「评论」区 giscus iframe（`giscus.app/zh-CN/widget`）真实加载、显示「0 条评论 / 使用 GitHub 登录」空状态，点击 `#tone-toggle` 后 iframe 在浅色/深色间换肤正常。**Twikoo 后端部署并填入 envId 后需复测真实留言组件**（当前占位是预期行为，不是故障）。
 - 站内链接/资源检查（Python 一次性脚本，解析 `dist` 全部 HTML 的 `href` / `src`）上次结果：2332 条站内链接 0 broken；60 个页面的 `.lang-toggle` 目标全部存在（中文 ↔ 英文对应页面）。`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源/路由后重新查。
+- 线上验证（第 2 版推送后，2026-12-28）：`/`、`/guestbook/`、`/en/guestbook/`、`/posts/linear-sieve/`、`/en/posts/linear-sieve/` 均 HTTP 200；首页含「留言」导航与 `/guestbook/` 链接；文章页构建产物含 `#giscus-host` 与 repoId；浏览器实测线上文章页 giscus iframe 正常加载（zh-CN 界面、0 条评论空状态）；`/guestbook/` 显示 Twikoo 部署指引占位、「留言」导航高亮。线上地址均要求强刷（Ctrl+F5）避免旧缓存。
 - 英文版验收：`/en/` 在 Chrome 桌面宽度（约 1680×1003）与窄窗口（约 754×911）下实际打开：英文导航、横幅英文标题/标签（如 Hu Tao · Lounging）、`中文` 切换按钮、移动抽屉（英文菜单 + 底部语言入口）正常；`/en/posts/linear-sieve/` 的界面英文、日期与字数格式英文、正文中文并带「中文」标记；`/en/about/`、`/en/posts/` 正常。已在 `/en/posts/linear-sieve/` 点语言按钮跳回 `/posts/linear-sieve/`，中文页显示 `EN` 按钮。**尚未**用真实手机/430px 视口复测英文页（本机无头截图被沙箱拦截），改移动端样式后请补测。
 - 线上验证（推送后）：`https://3913021595.github.io/` 首页含 `EN` 语言切换链接；`https://3913021595.github.io/en/` 返回 HTTP 200，标题英文，出现 `Pinned Posts`、`中文` 切换链接与英文横幅（Moonlit Blossoms），文章正文仍为中文并带「中文」标记。若浏览器仍显示旧版，先强刷（Ctrl+F5）。
 - 首页构建产物应包含：`data-banner-host`、`banner-dot`、`assets/banners/*.webp`；`容易出覅吃`、`大二菜鸟ACMer`、`3913021595@qq.com`、`IP 属地 · 辽宁`、`UID <b>349334483`、`UID <b>12816463725`、`assets/games/genshin.webp`、`assets/games/arena-breakout.webp`、`个人兴趣`。
