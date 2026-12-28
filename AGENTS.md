@@ -10,7 +10,7 @@
 - 改动以下内容后，必须同步更新本文件：目录结构、依赖/命令、首页组件、路由、数据结构、图片生成流程、GitHub Actions、仓库名或域名、代理/发布方式。
 - 不要在本文件、源码或提交记录里写入密码、GitHub Personal Access Token、Cookie、API Key 等秘密。
 - 发布前的最后一次验证结果写在本文「测试与验收清单」里；如果之后有改动但没重新验收，不要直接把旧结论当成当前结论。
-- 每次发布后同步更新 `log.md` 与 `states.json`：它们只记录当前最新状态（版本、标签、提交、验证结果），不要写过程流水。
+- 每次发布后同步更新 `log.md` 与 `states.json`：**它们只记录当前最终状态**（版本号、标签、提交、验证结果、已完成功能），**不要写过程流水或保留历史版本段落**；版本号与 Git tag 保持一致。同步提交到 GitHub 的完整步骤见 §21（含推送前提醒用户开启 VPN）。
 
 ## 2. 项目概览与线上状态
 
@@ -36,7 +36,7 @@
 
 | 路径 | 作用 | 是否进 GitHub |
 | --- | --- | --- |
-| `Git\` | **唯一规范仓库**。这就是要提交、推送、部署的仓库根目录，有 `.git`、分支 `main`、标签 `v0`。 | 是 |
+| `Git\` | **唯一规范仓库**。这就是要提交、推送、部署的仓库根目录，有 `.git`、分支 `main`、annotated 标签 `v0`、`v1`（当前 `v1`）。 | 是 |
 | `feiye-blog\` | 本地开发/预览副本，带 `node_modules`、`dist`、`.astro` 等未入库产物。当前 `index.html` 预览也在这里。 | 内容与 `Git\` 同步；只有源文件对应部分会进 |
 | `feiye-blog-design\` | 原创背景、头像裁切、用户图片原稿、图标原稿和设计生成脚本。**不在 GitHub 仓库内**。 | 否 |
 | `deliverables\` | 交付压缩包：完整项目包与纯静态包。 | 否 |
@@ -413,18 +413,18 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
   - jobs: `build`（checkout@v4 → setup-node@v4 Node24 cache npm → configure-pages@v5 id pages → `npm ci` → `npm run build` env `SITE_URL=${{ steps.pages.outputs.origin }}`, `ASTRO_TELEMETRY_DISABLED="1"` → upload-pages-artifact@v3 上传 `./dist`）→ `deploy`（deploy-pages@v4，environment `github-pages`）。
 - GitHub Pages 已设为 **Source: GitHub Actions**，已开启 Enforce HTTPS，站点已实际可用：<https://3913021595.github.io/>。线上验证过 HTTP 200、首页包含 banner/作者/兴趣 UID、`/assets/banners/*.webp`、`/assets/games/*.webp`、`/pagefind/pagefind.js`、`/posts/linear-sieve/` 均可访问。
 - 本机 `git -C Git remote -v` 应输出 origin `https://github.com/3913021595/3913021595.GitHub.io.git`（fetch/push）。GitHub 可能提示旧地址已移动；使用上面规范地址。旧错误 remote 曾为 `https://github.com/RYCFC/RYCFC.github.io.git`，已纠正。
-- 发布流程：
-  1. 改源文件；必要时同步 `Git/` 与 `feiye-blog/`。
-  2. `npm run check`，`npm run build`。
-  3. 本地/线上验证（见下一节）。
-  4. `git -C Git add -A; git -C Git commit -m "..."; git -C Git push origin main`。若新建版本标签：`git -C Git tag -a vX -m "..."`、`git -C Git push origin vX`。
-  5. GitHub Actions → Deploy to GitHub Pages 绿灯；访问线上 URL 检查。
+- 发布流程（详细检查清单见 §21）：
+  1. 改源文件；必要时同步 `Git/` 与 `feiye-blog/`；`npm run check`、`npm run build`、本地验证（见 §17）。
+  2. 同步更新文档与状态：`AGENTS.md`、`README.md`（功能变化时）、`log.md`、`states.json`。其中 `log.md` / `states.json` **只保留当前最终状态**；`states.json` 的 `project.version` / `tag`、提交与验证结果要与当前 Git 一致。
+  3. **推送前提醒用户开启 VPN**（本地代理 `http://127.0.0.1:12450`；系统代理可能未启用）。确认后再推；连接失败时不要把未推送当作已完成。
+  4. 提交并推送 `main`；新版本打 annotated tag 并推送（第 N 版 ↔ `vN`，已发布 tag 不移动）：`git -C Git add -A` → `git -C Git commit -m "..."` → `git -C Git push origin main`，标签用 `git -C Git tag -a vX -m "..."`、`git -C Git push origin vX`。
+  5. GitHub Actions → Deploy to GitHub Pages 绿灯；访问线上 URL 检查新内容。
 - 若 GitHub Pages 首次构建失败：确认 Settings→Pages Source=GitHub Actions；确认仓库 Public；Actions 权限允许 `pages: write,id-token:write`；在 Actions 点 Re-run。
 - 临时把 `SITE_URL` 设成本地域名时，构建产物里的 canonical/RSS 会变；默认部署 workflow 已自动取 Pages origin，一般不要在 workflow 手写错地址。
 
 ## 16. Git、代理、凭据与本机环境
 
-- 规范 Git 仓库目录：`Git\`；`git -C Git status` 干净；`main` 跟踪 `origin/main`；当前 `v0` 是 annotated tag，指向初始 commit `46f0780...`；`git push origin main` 和 `git push origin v0` 均已成功。
+- 规范 Git 仓库目录：`Git\`；`git -C Git status` 干净；`main` 跟踪 `origin/main`；现有 annotated tag：`v0`（初始版本，提交 `46f0780...`）与 `v1`（中英文界面，功能提交 `6227059`）；`git push origin main`、`git push origin v0`、`git push origin v1` 均已成功。
 - 本机终端直连 GitHub 的 HTTPS 曾 `Recv failure: Connection was reset`；开启 VPN 后系统代理为 `http://127.0.0.1:12450`，并且只在 `Git\.git\config`（local）里配置了：
 
   ```text
@@ -526,5 +526,23 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 | 日期 | 核对内容 | 版本/提交 |
 | --- | --- | --- |
+| 2026-12-28 | 补充 §21「每次同步提交到 GitHub 的检查清单」：推送前提醒用户开启 VPN、同步更新 `log.md` / `states.json`（只保留最终状态）、版本号与 tag 对齐、镜像同步与部署验证；修正 §3/§16 的 tag 描述 | 文档更新（`v1` 之后） |
 | 2026-12-28 | 新增中英文界面切换：`/en/` 路由、`src/i18n/ui.ts` 字典、顶栏/抽屉语言入口、`lang` prop、hreflang、英文横幅文案、英文页面验收结果与已知限制 | 第 1 版（`v1`），功能提交 `6227059`，已推送并部署上线 |
 | 2026-12-28 | 初始建立维护指南：项目结构、新首页、10 张 banner、作者侧栏/头像动效、个人兴趣栏、素材管线、B站同步、GitHub Pages 部署、Git/代理注意事项、验收结果 | `v0` 后的文档提交 |
+
+## 21. 每次同步提交到 GitHub 的检查清单（必做）
+
+1. **先提醒用户开启 VPN**：本地 Git 走 `http://127.0.0.1:12450`（系统代理可能未启用、代理进程可能没运行）；未开代理时 `git push` 会连接失败或连接被重置。每次要同步/推送到 GitHub 前，先用一句话提醒用户开启 VPN，等用户确认可用后再推送；不要把“连接失败/未推送”当成已完成，也不要反复静默重试。
+2. **同步更新文档与状态文件**：
+   - `log.md` 与 `states.json` **只记录这一次完成后的最终状态**，不写过程流水、不保留历史版本段落；
+   - `states.json` 的 `project.version`、`project.tag`、`repository` 提交信息、`delivered`、`verification` 要与当前版本一致；
+   - `AGENTS.md` 的 §2 发布基线、§17 验收结果、§20 变更记录同步更新；
+   - `README.md` 在功能/结构变化时更新。
+3. **维护 Git 版本**：发布新版本时递增版本号并打 annotated tag（第 N 版 ↔ `vN`，现有 `v0`、`v1`；已发布 tag 不移动），并保证 `AGENTS.md`、`log.md`、`states.json` 中的版本号、tag 一致。
+4. **同步镜像**：`Git/` 是唯一真源；改完把同批源文件和上述文档同步到 `feiye-blog/`，以及 `.agent/` 中的 `AGENTS.md` / `log.md` / `states.json`。
+5. **提交与推送顺序**：先在本地 commit，再推送 `main`；新 tag 单独推送：
+   ```
+   git -C Git push origin main
+   git -C Git push origin vX
+   ```
+6. **部署验证**：确认 GitHub Pages 部署完成（Actions 绿灯或线上页面已出现新内容），再向用户报告“已同步/已上线”；只看到本地提交或仅推送成功不算结束。
