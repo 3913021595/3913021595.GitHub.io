@@ -27,4 +27,4 @@
 
 ### 验证结果（线上，部署后）
 
-- 待 GitHub Actions 部署完成后复测 `/archives/` 与 `/en/archives/` 的写作日历显示。
+- 线上 `/archives/` 与 `/en/archives/` 均 HTTP 200，写作日历正常显示：中文「写作日历 WRITING CALENDAR」+ 少/多图例 + 1–12 月 + 2026 行；英文「Writing calendar」+ Less/More 图例，与本地构建产物一致。

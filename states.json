@@ -100,6 +100,7 @@
     ],
     "onlineChecked": [
       "首页 HTTP 200（含「留言」导航与 /guestbook/ 链接）",
+      "第 3 版归档页线上验证：/archives/ 与 /en/archives/ 均 200，写作日历正常显示（中文「写作日历 WRITING CALENDAR」+ 少/多图例 + 1–12 月 + 2026；英文「Writing calendar」+ Less/More）",
       "第 2 版五页均 200：/、/guestbook/、/en/guestbook/、/posts/linear-sieve/、/en/posts/linear-sieve/",
       "线上文章页 giscus iframe 正常加载（zh-CN 界面、0 条评论空状态）",
       "线上 /guestbook/ 显示 Twikoo 部署指引占位与「留言」导航高亮",
