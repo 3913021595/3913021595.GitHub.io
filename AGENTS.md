@@ -25,9 +25,11 @@
 - GitHub 仓库：<https://github.com/3913021595/3913021595.GitHub.io>
 - 仓库名大小写规范：GitHub 会提示 `3913021595.GitHub.io`，本地 `origin` 已使用这个规范地址。GitHub Pages 域名始终是小写 `3913021595.github.io`。
 - 默认分支：`main`
-- 当前发布基线：**第 2 版，标签 `v2`（功能提交 `df4588a`），已推送并由 GitHub Pages 部署上线**：Banner 自动轮播、今日花签彩蛋、giscus 文章评论（已启用）、留言箱（Twikoo，占位待部署后端）。
+- 当前发布基线：**第 3 版，标签 `v3`（功能提交 `8f66423`），已推送并由 GitHub Pages 部署上线**：归档页写作日历热力图（中英文，按月统计、颜色深浅表示）；此前第 2 版已上线 Banner 自动轮播、今日花签彩蛋、giscus 文章评论（已启用）、留言箱（Twikoo，占位待部署后端）。
   - 第 0 版（标签 `v0`，提交 `46f07800e935d0b15828015be7c0b1fd6b3ed756`）：新版首页、可切换背景横幅、个人兴趣栏、初始博客功能、GitHub Pages 工作流。
   - 第 1 版（标签 `v1`，功能提交 `6227059`）：中英文界面切换（`/en/` 路由、顶栏/抽屉语言入口、界面文案字典、hreflang、英文横幅文案）。
+  - 第 2 版（标签 `v2`，功能提交 `df4588a`）：Banner 自动轮播、今日花签彩蛋、giscus 文章评论、留言箱（Twikoo）。
+  - 第 3 版（标签 `v3`，功能提交 `8f66423`）：归档页写作日历热力图（中英文，按月统计、颜色深浅表示）。
   - 第 2 版的评论/留言功能是「先上线占位、后补参数」：giscus 与 Twikoo 的参数填入 `src/data/comments.ts` 后重新构建即自动启用，无需改组件（见 §6.2）。
   - 标签不移动；已发布 tag 不回改，后续文档/维护提交在最新 tag 之后。
 
@@ -105,7 +107,7 @@ npm run sync:bili  # 手动同步 B 站公开快照
 | `/` | `index.astro` | 新首页：品牌导航 + 可切换背景横幅 + 作者侧栏 + 置顶/文章流 + B 站区 |
 | `/posts/` | `posts/index.astro` | 全部文章 + 分类筛选 + 标签索引入口 |
 | `/posts/[slug]/` | `posts/[slug].astro` | 文章详情：标题区、目录、正文、标签、上下篇、相关文章、复制 Markdown |
-| `/archives/` | `archives/index.astro` | 按年份归档时间线 |
+| `/archives/` | `archives/index.astro` | 按年份归档时间线 + 写作日历热力图（中英文） |
 | `/categories/` | `categories/index.astro` | 分类卡片 |
 | `/categories/[category]/` | `categories/[category].astro` | 分类文章列表（中文路由） |
 | `/tags/` | `tags/index.astro` | 标签云 |
@@ -464,8 +466,9 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 代码/构建：
 
-- `npm run check` 通过。最后一次（2026-12-28，第 2 版交互功能后）：`Result (52 files): 0 errors, 0 warnings, 0 hints`（52 是检查到的 .astro/.ts 等文件数量，新增了 comments.ts / PostComments / 留言箱页面）。
-- `npm run build` 通过：最近产出 62 个静态 HTML 页面（中文 31 + 英文 31，含中英文留言箱各 1 页）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
+- `npm run check` 通过。最后一次（2026-12-28，第 3 版写作日历后）：`Result (52 files): 0 errors, 0 warnings, 0 hints`。
+- `npm run build` 通过：最近产出 62 个静态 HTML 页面（中文 31 + 英文 31）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
+- 写作日历产物核对（第 3 版）：中文归档页 12 个月格子，1–10 月 `is-0`（0 篇）、11 月 `is-1`（1 篇）、12 月 `is-3`（4 篇）；英文归档页 Jan–Oct 0 posts、Nov 1 post、Dec 4 posts；图例「少/多」与 tooltip 正确。
 - 第 2 版交互验收（Chrome，本地 preview :4321）：首页 banner 无操作等待 20 秒计数 01 → 03、标题同步（9 秒自动轮播正常）；点头像出现「✦ 今日花签」浮动卡片（摇摆动效同现，9 秒自动消失）；`/guestbook/` 显示「给作者的话」「亲爱的访客…」引导与 Twikoo 部署指引占位，顶栏出现「留言」导航；`/posts/linear-sieve/` 底部「评论」区 giscus iframe（`giscus.app/zh-CN/widget`）真实加载、显示「0 条评论 / 使用 GitHub 登录」空状态，点击 `#tone-toggle` 后 iframe 在浅色/深色间换肤正常。**Twikoo 后端部署并填入 envId 后需复测真实留言组件**（当前占位是预期行为，不是故障）。
 - 站内链接/资源检查（Python 一次性脚本，解析 `dist` 全部 HTML 的 `href` / `src`）上次结果：2332 条站内链接 0 broken；60 个页面的 `.lang-toggle` 目标全部存在（中文 ↔ 英文对应页面）。`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源/路由后重新查。
 - 线上验证（第 2 版推送后，2026-12-28）：`/`、`/guestbook/`、`/en/guestbook/`、`/posts/linear-sieve/`、`/en/posts/linear-sieve/` 均 HTTP 200；首页含「留言」导航与 `/guestbook/` 链接；文章页构建产物含 `#giscus-host` 与 repoId；浏览器实测线上文章页 giscus iframe 正常加载（zh-CN 界面、0 条评论空状态）；`/guestbook/` 显示 Twikoo 部署指引占位、「留言」导航高亮。线上地址均要求强刷（Ctrl+F5）避免旧缓存。
@@ -548,7 +551,8 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 | 日期 | 核对内容 | 版本/提交 |
 | --- | --- | --- |
-| 2026-12-28 | 新增第 2 版交互：Banner 自动轮播（9s、悬停暂停、reduced-motion 关闭）、今日花签彩蛋（确定性每日一签）、giscus 文章评论（中英文、明暗换肤）、留言箱 `/guestbook/` + `/en/guestbook/`（Twikoo）；新增 `src/data/comments.ts` 统一配置、`PostComments.astro`、留言箱页面、Header「留言」导航；同步更新 §2 / §6 / §6.2 / §7.1 / §7.2 / §10 / §17 / §19 | 第 2 版（`v2`，已完成本地验收，待提交推送） |
+| 2026-12-28 | 新增第 3 版：归档页写作日历热力图（中英文；`groupPostsByMonth` 按月聚合、5 档颜色分级、少/多图例、移动端适配）；同步更新 §2 / §6 / §17 / §20 | 第 3 版（`v3`，功能提交 `8f66423`） |
+| 2026-12-28 | 新增第 2 版交互：Banner 自动轮播（9s、悬停暂停、reduced-motion 关闭）、今日花签彩蛋（确定性每日一签）、giscus 文章评论（中英文、明暗换肤）、留言箱 `/guestbook/` + `/en/guestbook/`（Twikoo）；新增 `src/data/comments.ts` 统一配置、`PostComments.astro`、留言箱页面、Header「留言」导航；同步更新 §2 / §6 / §6.2 / §7.1 / §7.2 / §10 / §17 / §19 | 第 2 版（`v2`，功能提交 `df4588a`，已推送并部署上线） |
 | 2026-12-28 | 补充 §21「每次同步提交到 GitHub 的检查清单」：推送前提醒用户开启 VPN、同步更新 `log.md` / `states.json`（只保留最终状态）、版本号与 tag 对齐、镜像同步与部署验证；修正 §3/§16 的 tag 描述 | 文档更新（`v1` 之后） |
 | 2026-12-28 | 新增中英文界面切换：`/en/` 路由、`src/i18n/ui.ts` 字典、顶栏/抽屉语言入口、`lang` prop、hreflang、英文横幅文案、英文页面验收结果与已知限制 | 第 1 版（`v1`），功能提交 `6227059`，已推送并部署上线 |
 | 2026-12-28 | 初始建立维护指南：项目结构、新首页、10 张 banner、作者侧栏/头像动效、个人兴趣栏、素材管线、B站同步、GitHub Pages 部署、Git/代理注意事项、验收结果 | `v0` 后的文档提交 |
