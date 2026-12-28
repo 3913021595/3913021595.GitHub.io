@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import { t } from "../i18n/ui";
+import { twikooConfig } from "../data/comments";
+
+/**
+ * 留言箱：访客填写笔名 + 邮箱即可留言（无需注册）。
+ * 后端为 Twikoo：留言内容、时间、笔名、邮箱存 Twikoo 后台，IP 仅站长可见。
+ * envId 未配置时显示部署指引；填好后重新构建即自动启用。
+ */
+const T = t("zh");
+const configured = Boolean(twikooConfig.envId);
+const data = JSON.stringify(twikooConfig).replace(/</g, "\\u003c");
+---
+<BaseLayout
+  title="留言箱"
+  description="亲爱的访客，有什么想对作者说的吗？欢迎留言。留言会记录内容、时间、笔名与邮箱。"
+  active="guestbook"
+>
+  <PageIntro
+    kicker="GUESTBOOK · 留言箱"
+    title="给作者的话"
+    description="亲爱的访客，有什么想对作者说的吗？欢迎留言。"
+  />
+  <section class="page-section tint">
+    <div class="latest-inner guestbook-inner">
+      <p class="guestbook-note">{T.guestbookNote}</p>
+      {configured ? (
+        <>
+          <div class="twikoo-host" id="twikoo-host"></div>
+          <script type="application/json" id="twikoo-config" set:html={data}></script>
+        </>
+      ) : (
+        <div class="comment-setup-hint" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4c-1.1 0-2.2-.2-3.2-.6L4 21l1.7-5.4a8.4 8.4 0 1 1 15.3-4.1Z"></path><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"></path></svg>
+          <p>{T.twikooSetupHint}</p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

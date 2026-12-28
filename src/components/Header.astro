@@ -17,8 +17,9 @@ const links = [
   { key: "categories", label: T.navCategories, num: "04", href: localePath("/categories/", lang) },
   { key: "tags", label: T.navTags, num: "05", href: localePath("/tags/", lang) },
   { key: "bilibili", label: T.navBilibili, num: "06", href: localePath("/bilibili/", lang) },
-  { key: "friends", label: T.navFriends, num: "07", href: localePath("/friends/", lang) },
-  { key: "about", label: T.navAbout, num: "08", href: localePath("/about/", lang) },
+  { key: "guestbook", label: T.navGuestbook, num: "07", href: localePath("/guestbook/", lang) },
+  { key: "friends", label: T.navFriends, num: "08", href: localePath("/friends/", lang) },
+  { key: "about", label: T.navAbout, num: "09", href: localePath("/about/", lang) },
 ];
 const brandHref = isHome ? "#top" : `${homeHref}#top`;
 const switchHref = switchLangHref(Astro.url.pathname);

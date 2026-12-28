@@ -1,0 +1,32 @@
+---
+import { giscusConfig } from "../data/comments";
+import { t, type Lang } from "../i18n/ui";
+
+/**
+ * 文章页底部的 giscus 评论区块。
+ * site.ts 读取 #giscus-config 里的 JSON，动态注入 client.js，
+ * 并按当前明暗主题选择 giscus 的 light / dark_dimmed 皮肤。
+ * 参数未填齐（repoId / categoryId 为空）时显示部署指引，不注入脚本。
+ */
+interface Props {
+  lang?: Lang;
+}
+const { lang = "zh" } = Astro.props;
+const T = t(lang);
+const configured = Boolean(giscusConfig.repoId && giscusConfig.categoryId);
+const data = JSON.stringify(giscusConfig).replace(/</g, "\\u003c");
+---
+<section class="post-comments" aria-labelledby="post-comments-title" data-pagefind-ignore>
+  <h2 class="post-comments-title" id="post-comments-title">{T.commentsHeading}</h2>
+  {configured ? (
+    <>
+      <div class="giscus-host" id="giscus-host"></div>
+      <script type="application/json" id="giscus-config" set:html={data}></script>
+    </>
+  ) : (
+    <div class="comment-setup-hint" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4c-1.1 0-2.2-.2-3.2-.6L4 21l1.7-5.4a8.4 8.4 0 1 1 15.3-4.1Z"></path><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"></path></svg>
+      <p>{T.commentsSetupHint}</p>
+    </div>
+  )}
+</section>

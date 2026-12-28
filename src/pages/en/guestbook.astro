@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import { t } from "../../i18n/ui";
+import { twikooConfig } from "../../data/comments";
+
+/**
+ * English guestbook. UI is English; the Twikoo widget follows the page language.
+ * envId 未配置时显示部署指引；填好后重新构建即自动启用。
+ */
+const T = t("en");
+const configured = Boolean(twikooConfig.envId);
+const data = JSON.stringify(twikooConfig).replace(/</g, "\\u003c");
+---
+<BaseLayout
+  title="Guestbook"
+  description="Dear visitor — anything you'd like to say to the author? You are welcome to leave a message."
+  active="guestbook"
+  lang="en"
+>
+  <PageIntro
+    kicker="GUESTBOOK"
+    title="Words for the author"
+    description="Dear visitor — anything you'd like to say to the author? You are welcome to leave a message."
+  />
+  <section class="page-section tint">
+    <div class="latest-inner guestbook-inner">
+      <p class="guestbook-note">{T.guestbookNote}</p>
+      {configured ? (
+        <>
+          <div class="twikoo-host" id="twikoo-host"></div>
+          <script type="application/json" id="twikoo-config" set:html={data}></script>
+        </>
+      ) : (
+        <div class="comment-setup-hint" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4c-1.1 0-2.2-.2-3.2-.6L4 21l1.7-5.4a8.4 8.4 0 1 1 15.3-4.1Z"></path><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"></path></svg>
+          <p>{T.twikooSetupHint}</p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

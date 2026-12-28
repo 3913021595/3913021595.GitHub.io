@@ -33,6 +33,7 @@ const zh = {
   navTags: "标签",
   navBilibili: "B站",
   navFriends: "友链",
+  navGuestbook: "留言",
   navAbout: "关于",
   navTimeline: "时间轴",
 
@@ -71,8 +72,8 @@ const zh = {
 
   // 作者侧栏
   profileAria: "博主资料与站点导航",
-  avatarTitle: "点一下头像，让我晃晃～",
-  avatarAria: "点击头像，触发左右摇摆动效",
+  avatarTitle: "点一下头像，让我晃晃，还会翻出今日花签",
+  avatarAria: "点击头像，触发左右摇摆动效与今日花签",
   avatarAlt: "{name} 的头像",
   ipLabel: "IP 属地 · {location}",
   socialAria: "联系与订阅",
@@ -92,7 +93,7 @@ const zh = {
   interestsAria: "个人兴趣",
   interestsSmall: "GAME LIFE",
   gameIconAlt: "{name} 游戏图标",
-  profileHint: "点一下头像，让她晃晃",
+  profileHint: "点一下头像，让她晃晃，还能翻出今日花签",
 
   // 首页文章流
   pinnedPosts: "置顶文章",
@@ -148,6 +149,14 @@ const zh = {
   biliHomeFootnoteAfter: "。",
   biliStandaloneNote:
     "数据来源：Bilibili 公开接口（UID {uid}）。本站只展示公开的头像、昵称、签名、统计与投稿信息，不涉及登录、Cookie 或任何非公开内容。若你发现数据未更新，可以在部署环境手动运行 npm run sync:bili。",
+
+  // 留言箱 / 评论
+  guestbookNote: "留言会记录内容、时间、笔名与邮箱；IP 地址仅站长在后台可见，不会对外展示。",
+  twikooSetupHint:
+    "留言箱后端（Twikoo）尚未部署：把后端部署到 Vercel 等平台后，将访问地址填入 src/data/comments.ts 的 envId 并重新构建，留言功能即自动启用。",
+  commentsHeading: "评论",
+  commentsSetupHint:
+    "评论（giscus）尚未启用：请在仓库开启 Discussions 并安装 giscus App，再到 giscus.app 生成 repoId / categoryId 填入 src/data/comments.ts，重新构建即自动启用。",
 } as const;
 
 export type UiKey = keyof typeof zh;
@@ -173,6 +182,7 @@ const en: Record<UiKey, string> = {
   navTags: "Tags",
   navBilibili: "Bilibili",
   navFriends: "Friends",
+  navGuestbook: "Guestbook",
   navAbout: "About",
   navTimeline: "Timeline",
 
@@ -212,8 +222,8 @@ const en: Record<UiKey, string> = {
 
   // Author sidebar
   profileAria: "Author profile and site navigation",
-  avatarTitle: "Tap the avatar to make her wobble",
-  avatarAria: "Tap the avatar for a playful wobble",
+  avatarTitle: "Tap the avatar — she wobbles, and today's flower sign appears",
+  avatarAria: "Tap the avatar for a playful wobble and today's flower sign",
   avatarAlt: "{name}'s avatar",
   ipLabel: "Based in {location}",
   socialAria: "Contact and subscribe",
@@ -233,7 +243,7 @@ const en: Record<UiKey, string> = {
   interestsAria: "Interests",
   interestsSmall: "GAME LIFE",
   gameIconAlt: "{name} game icon",
-  profileHint: "Tap the avatar and make her wobble",
+  profileHint: "Tap the avatar — she wobbles and reveals today's flower sign",
 
   // Home feed
   pinnedPosts: "Pinned Posts",
@@ -290,6 +300,15 @@ const en: Record<UiKey, string> = {
   biliHomeFootnoteAfter: ".",
   biliStandaloneNote:
     "Data source: public Bilibili API (UID {uid}). This site only shows public avatar, nickname, signature, statistics, and video info — no login, cookies, or private data. If the data looks stale, run npm run sync:bili in the deployment environment.",
+
+  // Guestbook / comments
+  guestbookNote:
+    "Messages record the content, time, pen name, and email you enter; the IP address is visible only to the site owner in the admin panel and is never shown publicly.",
+  twikooSetupHint:
+    "The guestbook backend (Twikoo) is not deployed yet. Deploy it (e.g. on Vercel), fill its URL into envId in src/data/comments.ts, and rebuild — the guestbook enables itself automatically.",
+  commentsHeading: "Comments",
+  commentsSetupHint:
+    "Comments (giscus) are not enabled yet: enable Discussions on the repo, install the giscus App, generate repoId / categoryId at giscus.app, and fill them in src/data/comments.ts. Rebuild to enable.",
 };
 
 export const dictionaries: Record<Lang, Record<UiKey, string>> = {

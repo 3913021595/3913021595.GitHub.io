@@ -31,6 +31,23 @@ const I18N = isEnglish
       copiedCode: "Copied ✓",
       copyFailed: "Copy failed",
       copiedMarkdown: "Copied Markdown ✓",
+      flowerSignLabel: "Today's Flower Sign",
+      flowerSigns: [
+        "Top sign · Blossoms open; the code passes on the first run.",
+        "Top sign · When the flower letter arrives, every problem gets AC.",
+        "Good sign · The moonlight is lovely tonight — perfect for one more DP.",
+        "Good sign · Inspiration falls like petals; reach out and catch it.",
+        "Fair sign · Petals fall at just the speed of your AC.",
+        "Fair sign · WA is the wind; AC is the blooming season.",
+        "Fair sign · Segment trees blossom; persistence sprouts.",
+        "Fair sign · Solving problems is like flower-viewing — take it slow.",
+        "Fair sign · Debug like arranging flowers — one branch at a time.",
+        "Fair sign · Write slowly, fix slowly; flowers will bloom, problems will pass.",
+        "Good sign · By the next cherry season, you'll be the expert.",
+        "Top sign · Fear not the lonely road; one good write-up wins hearts.",
+        "Good sign · Data structures are just the pot; you are the bloom.",
+        "Fair sign · Today favors calm thinking; avoid hasty submissions.",
+      ],
     }
   : {
       toneToLight: "切换到亮色背景",
@@ -50,6 +67,23 @@ const I18N = isEnglish
       copiedCode: "已复制 ✓",
       copyFailed: "复制失败",
       copiedMarkdown: "已复制 Markdown ✓",
+      flowerSignLabel: "今日花签",
+      flowerSigns: [
+        "上上签 · 桃花朵朵开，代码一遍过。",
+        "上上签 · 花信一到，诸题皆 AC。",
+        "上签 · 今晚月色很好，适合推一题 DP。",
+        "上签 · 灵感如落英，伸手接住就成型。",
+        "中上签 · 花瓣落下的速度，刚好够你 AC。",
+        "中上签 · WA 是风，AC 是花期。",
+        "中签 · 线段树会开花，坚持会发芽。",
+        "中签 · 刷题如赏花，别急，慢慢来。",
+        "中签 · 调试如折花，一枝一枝来。",
+        "中签 · 慢慢写，慢慢改，花会开，题会过。",
+        "上签 · 樱花再开的时候，你已经是大佬了。",
+        "上上签 · 莫愁前路无知己，题解一发就三连。",
+        "上签 · 数据结构只是花盆，你才是花开。",
+        "中签 · 今日宜静心，忌莽撞提交。",
+      ],
     };
 const isHome = Boolean($(".hero[data-home-hero]"));
 const mqNarrow = window.matchMedia("(max-width: 760px)");
@@ -116,6 +150,7 @@ function updateChrome(scene) {
     toneButton.title = label;
   }
   syncPetalTone();
+  syncGiscusTheme();
 }
 
 function updateSceneCaption(scene, index) {
@@ -735,6 +770,59 @@ backToTop?.addEventListener("click", () => {
 });
 
 /* ──────────────────────────────────────────────────────────────────
+   今日花签 · 点击头像触发的每日彩蛋（同一天翻出同一支签）
+   ────────────────────────────────────────────────────────────────── */
+let flowerSignCard = null;
+let flowerSignTimer = 0;
+
+/** 以本地日期字符串做确定性散列：一天一签，刷新不变。 */
+function todayFlowerSign() {
+  const signs = I18N.flowerSigns || [];
+  if (!signs.length) return "";
+  const now = new Date();
+  const key = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return signs[hash % signs.length];
+}
+
+function hideFlowerSign() {
+  if (!flowerSignCard) return;
+  flowerSignCard.classList.remove("is-visible");
+  window.clearTimeout(flowerSignTimer);
+}
+
+function showFlowerSign() {
+  if (!avatarButton) return;
+  const text = todayFlowerSign();
+  if (!text) return;
+  if (!flowerSignCard) {
+    flowerSignCard = document.createElement("div");
+    flowerSignCard.className = "flower-sign";
+    flowerSignCard.setAttribute("role", "status");
+    flowerSignCard.addEventListener("click", hideFlowerSign);
+    const label = document.createElement("span");
+    label.className = "flower-sign-label";
+    const body = document.createElement("p");
+    flowerSignCard.append(label, body);
+    document.body.appendChild(flowerSignCard);
+  }
+  const labelEl = flowerSignCard.querySelector(".flower-sign-label");
+  const bodyEl = flowerSignCard.querySelector("p");
+  if (labelEl) labelEl.textContent = `✦ ${I18N.flowerSignLabel}`;
+  if (bodyEl) bodyEl.textContent = text;
+  flowerSignCard.classList.add("is-visible");
+  // 跟随头像定位（小屏时左右收敛进视口）。
+  const rect = avatarButton.getBoundingClientRect();
+  const cardW = flowerSignCard.offsetWidth || 248;
+  const left = Math.min(Math.max(rect.left, 14), Math.max(14, window.innerWidth - cardW - 14));
+  flowerSignCard.style.left = `${Math.round(left)}px`;
+  flowerSignCard.style.top = `${Math.round(rect.bottom + 12)}px`;
+  window.clearTimeout(flowerSignTimer);
+  flowerSignTimer = window.setTimeout(hideFlowerSign, 9000);
+}
+
+/* ──────────────────────────────────────────────────────────────────
    Author avatar · playful left/right wobble on click
    ────────────────────────────────────────────────────────────────── */
 const avatarButton = $("#avatar-button");
@@ -747,6 +835,7 @@ if (avatarButton) {
     avatarButton.classList.add("is-wobbling");
     window.clearTimeout(avatarWobbleTimer);
     avatarWobbleTimer = window.setTimeout(() => avatarButton.classList.remove("is-wobbling"), 1150);
+    showFlowerSign();
   });
   avatarButton.addEventListener("animationend", (event) => {
     if (event.target instanceof Element && event.target.classList.contains("avatar-inner")) {
@@ -861,6 +950,100 @@ if (bannerHost && bannerItems.length) {
     const preload = new Image();
     preload.src = item.src;
   });
+  // Autoplay: advance every 9s. Pauses while hovering the banner;
+  // skipped entirely when the tab is hidden or the user prefers reduced motion.
+  const BANNER_AUTOPLAY_MS = 9000;
+  let bannerAutoplayPaused = false;
+  let bannerAutoplayTimer = 0;
+  const stopBannerAutoplay = () => window.clearInterval(bannerAutoplayTimer);
+  const startBannerAutoplay = () => {
+    stopBannerAutoplay();
+    if (reduceMotion.matches) return;
+    bannerAutoplayTimer = window.setInterval(() => {
+      if (document.hidden || bannerAutoplayPaused) return;
+      applyBanner(bannerIndex + 1);
+    }, BANNER_AUTOPLAY_MS);
+  };
+  bannerHost.addEventListener("pointerenter", () => {
+    bannerAutoplayPaused = true;
+  });
+  bannerHost.addEventListener("pointerleave", () => {
+    bannerAutoplayPaused = false;
+  });
+  startBannerAutoplay();
+  reduceMotion.addEventListener?.("change", startBannerAutoplay);
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   Comments: giscus (article pages) + Twikoo (guestbook)
+   配置来自 src/data/comments.ts，经页面上的 JSON script 传入；
+   参数未填齐时组件根本不会渲染 host，这里自然什么都不做。
+   ────────────────────────────────────────────────────────────────── */
+/** 站点明暗主题对应的 giscus 皮肤。 */
+function currentGiscusTheme() {
+  return body.dataset.tone === "light" ? "light" : "dark_dimmed";
+}
+
+/** 明暗切换后让已加载的 giscus iframe 换肤。 */
+function syncGiscusTheme() {
+  const frame = document.querySelector("iframe.giscus-frame");
+  if (!frame || !frame.contentWindow) return;
+  frame.contentWindow.postMessage(
+    { giscus: { setConfig: { theme: currentGiscusTheme() } } },
+    "https://giscus.app",
+  );
+}
+
+const giscusHostEl = $("#giscus-host");
+const giscusConfigEl = $("#giscus-config");
+if (giscusHostEl && giscusConfigEl) {
+  try {
+    const cfg = JSON.parse(giscusConfigEl.textContent || "{}");
+    if (cfg.repo && cfg.repoId && cfg.categoryId) {
+      const s = document.createElement("script");
+      s.src = "https://giscus.app/client.js";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.dataset.repo = cfg.repo;
+      s.dataset.repoId = cfg.repoId;
+      s.dataset.category = cfg.category || "";
+      s.dataset.categoryId = cfg.categoryId;
+      s.dataset.mapping = cfg.mapping || "pathname";
+      s.dataset.strict = "1";
+      s.dataset.reactionsEnabled = cfg.reactionsEnabled === false ? "0" : "1";
+      s.dataset.emitMetadata = "0";
+      s.dataset.inputPosition = "top";
+      s.dataset.theme = currentGiscusTheme();
+      s.dataset.lang = isEnglish ? "en" : "zh-CN";
+      giscusHostEl.appendChild(s);
+    }
+  } catch {
+    /* malformed config — leave the host empty */
+  }
+}
+
+const twikooHostEl = $("#twikoo-host");
+const twikooConfigEl = $("#twikoo-config");
+if (twikooHostEl && twikooConfigEl) {
+  try {
+    const cfg = JSON.parse(twikooConfigEl.textContent || "{}");
+    if (cfg.envId) {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/twikoo@1.6/dist/twikoo.all.min.js";
+      s.onload = () => {
+        if (typeof window.twikoo === "function") {
+          window.twikoo.init({
+            envId: cfg.envId,
+            el: "#twikoo-host",
+            lang: isEnglish ? "en" : "zh-CN",
+          });
+        }
+      };
+      document.head.appendChild(s);
+    }
+  } catch {
+    /* malformed config — leave the host empty */
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────
