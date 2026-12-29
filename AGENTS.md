@@ -25,11 +25,12 @@
 - GitHub 仓库：<https://github.com/3913021595/3913021595.GitHub.io>
 - 仓库名大小写规范：GitHub 会提示 `3913021595.GitHub.io`，本地 `origin` 已使用这个规范地址。GitHub Pages 域名始终是小写 `3913021595.github.io`。
 - 默认分支：`main`
-- 当前发布基线：**第 3 版，标签 `v3`（功能提交 `8f66423`），已推送并由 GitHub Pages 部署上线**：归档页写作日历热力图（中英文，按月统计、颜色深浅表示）；此前第 2 版已上线 Banner 自动轮播、今日花签彩蛋、giscus 文章评论（已启用）、留言箱（Twikoo，占位待部署后端）。
+- 当前发布基线：**第 4 版，标签 `v4`（功能提交 `b584447`），推送部署中**：点击飘落花瓣原地绽放成完整五瓣桃花；此前第 3 版已上线归档页写作日历热力图，第 2 版已上线 Banner 自动轮播、今日花签彩蛋、giscus 文章评论（已启用）、留言箱（Twikoo，占位待部署后端）。
   - 第 0 版（标签 `v0`，提交 `46f07800e935d0b15828015be7c0b1fd6b3ed756`）：新版首页、可切换背景横幅、个人兴趣栏、初始博客功能、GitHub Pages 工作流。
   - 第 1 版（标签 `v1`，功能提交 `6227059`）：中英文界面切换（`/en/` 路由、顶栏/抽屉语言入口、界面文案字典、hreflang、英文横幅文案）。
   - 第 2 版（标签 `v2`，功能提交 `df4588a`）：Banner 自动轮播、今日花签彩蛋、giscus 文章评论、留言箱（Twikoo）。
   - 第 3 版（标签 `v3`，功能提交 `8f66423`）：归档页写作日历热力图（中英文，按月统计、颜色深浅表示）。
+  - 第 4 版（标签 `v4`，功能提交 `b584447`）：点击飘落花瓣绽放完整桃花（五瓣桃花与金色花蕊、上层画布不挡点击、仅命中花瓣时拦截跳转、4.6s 生命周期、reduced-motion 静态绽放与再点移除）。
   - 第 2 版的评论/留言功能是「先上线占位、后补参数」：giscus 与 Twikoo 的参数填入 `src/data/comments.ts` 后重新构建即自动启用，无需改组件（见 §6.2）。
   - 标签不移动；已发布 tag 不回改，后续文档/维护提交在最新 tag 之后。
 
@@ -245,6 +246,11 @@ BaseLayout
 - `HomeHero.astro` 旧实例和当前 `index.astro` 的 `.home-stage[data-petal-host]` 都可以作为花瓣舞台。`site.ts` 中 `hero = $("[data-petal-host], .hero[data-home-hero]")`。
 - `#petal-canvas` 在 `.home-stage` 内，绝对定位覆盖整个 stage（z-index 2；内容 z-index 3+）。花瓣从 stage 顶部飘到底部。
 - 参数：`palettes.dark/light`，粒子数量 `clamp(32, area/21000, 82)`，`prefers-reduced-motion` 时只绘制静态一帧，`visibilitychange`/resize 处理暂停和重算。
+- **点击花瓣绽放桃花**（`bloomNearestPetal` / `drawBlossom` / `renderBlooms`）：
+  - JS 在 `#petal-canvas` 后动态插入 `#petal-bloom-canvas`（样式在 `global.css` 紧邻 `#petal-canvas`：`z-index:8`、`pointer-events:none`、`aria-hidden`）。飘落花瓣仍在下层 z-index 2，绽放的完整桃花画在上层画布（显示在卡片/Banner 上方，永不挡点击）。
+  - 在 `hero` 上以**捕获阶段**（`addEventListener("click", ..., true)`）监听点击：仅当点击位置命中半径 `max(22, size*2)` 内最近的飘落花瓣时，才 `preventDefault()` + `stopPropagation()`（避免点到卡片拉伸链接热区直接跳走），随后该花瓣替换为顶部新花瓣、原位置生成一朵五瓣桃花（复用 `petalPath` + 金色花蕊/花药 + 扩散环与微粒）；**未命中花瓣时不做任何拦截**，链接/按钮/卡片/轮播点击照常。
+  - 生命周期 `BLOOM_LIFE = 4.6s`（约 0.68s 展开 + 停留微旋 + 末尾 1.15s 淡出），同时最多保留 16 朵；画布每帧在 `renderBlooms` 中清空重绘。
+  - `prefers-reduced-motion` 下：直接静态绘制完全绽放的花（无扩散环、微粒、旋转/浮动），不自动消散，**再点一次该花朵即可移除**；切换明暗主题时绽放花同步换色并在 reduced-motion 下重绘；resize 重播种时清空绽放花。
 - **注意**：`const isHome = Boolean($(".hero[data-home-hero]"))` 现在只表示「旧 immersive hero 页面是否存在」，在新首页为 false；花瓣初始化在 boot 里由 `if (hero && canvas && ctx)` 决定，不是由 `isHome` 决定。修改这里不要误删新首页花瓣。
 - `scenes` 四场景 / `applyScene` / `chooseTheme` 仍供 header 主题切换与旧 hero 存档使用：新首页没有 `.hero[data-home-hero]`，主题按钮走 `chooseTheme()`，只改颜色，不换新 banner。
 - `chixiao-mobile.webp` 只在旧 `applyScene` 的移动分支使用，新 banner 当前未引用它。
@@ -320,7 +326,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 1. 旧 hero 场景切换（legacy）与整体主题 `chooseTheme`；`#tone-toggle` / `updateChrome`。
 2. 新首页 banner（`#home-banner`，独立于旧 scenes，详见 §7.1）：含 9 秒自动轮播（悬停暂停 / 隐藏跳过 / reduced-motion 不启动）。
-3. Canvas 花瓣（`#petal-canvas`）。
+3. Canvas 花瓣（`#petal-canvas`）与点击花瓣绽放桃花（`#petal-bloom-canvas`，见 §7.4）。
 4. 移动抽屉（`#mobile-drawer`、`#menu-toggle`、`[data-close-drawer]`、`#drawer-close`）；`body.drawer-open` 锁滚动，Esc 关闭。
 5. Pagefind 搜索（`#search-toggle` / `#search-pop` / `#search-input` / `#search-results` / `#search-msg`）；`Ctrl/⌘+K` 或 `/` 打开，Esc 关闭；懒加载 `/pagefind/pagefind.js`（带 `/* @vite-ignore */`）。动态渲染 `data.meta.title` 与 `data.excerpt`，结果最多 6 条。开发模式未 build 时提示索引未就绪。
 6. 复制代码、复制 Markdown、`flashLabel`；剪贴板优先 `navigator.clipboard`，降级为 textarea+execCommand。
@@ -466,8 +472,9 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 代码/构建：
 
-- `npm run check` 通过。最后一次（2026-12-28，第 3 版写作日历后）：`Result (52 files): 0 errors, 0 warnings, 0 hints`。
+- `npm run check` 通过。最后一次（2026-12-29，点击花瓣绽放功能后）：`Result (52 files): 0 errors, 0 warnings, 0 hints`。
 - `npm run build` 通过：最近产出 62 个静态 HTML 页面（中文 31 + 英文 31）；Pagefind 1.6 只索引 5 篇中文文章页（约 2022 词），英文页未进索引。
+- 点击花瓣绽放验收（2026-12-29，本地 preview :4321，**本地 preview 实测通过（已提交功能 `b584447` / tag `v4`）**）：点击飘落花瓣后 `#petal-bloom-canvas` 出现五瓣桃花与金色花蕊，且在文章卡片封面上方完整可见；命中卡片热区的花瓣时不跳转、留在原页；未命中花瓣的点击不拦截（Banner 点击切图、明暗切换按钮正常）；约 4.6s 后绽放层画布非透明像素清零（自动消散）；浏览器控制台无报错。`prefers-reduced-motion` 未在浏览器工具中开启系统级仿真复测，仅代码路径保证静态直出与点击移除。
 - 写作日历产物核对（第 3 版）：中文归档页 12 个月格子，1–10 月 `is-0`（0 篇）、11 月 `is-1`（1 篇）、12 月 `is-3`（4 篇）；英文归档页 Jan–Oct 0 posts、Nov 1 post、Dec 4 posts；图例「少/多」与 tooltip 正确。
 - 第 2 版交互验收（Chrome，本地 preview :4321）：首页 banner 无操作等待 20 秒计数 01 → 03、标题同步（9 秒自动轮播正常）；点头像出现「✦ 今日花签」浮动卡片（摇摆动效同现，9 秒自动消失）；`/guestbook/` 显示「给作者的话」「亲爱的访客…」引导与 Twikoo 部署指引占位，顶栏出现「留言」导航；`/posts/linear-sieve/` 底部「评论」区 giscus iframe（`giscus.app/zh-CN/widget`）真实加载、显示「0 条评论 / 使用 GitHub 登录」空状态，点击 `#tone-toggle` 后 iframe 在浅色/深色间换肤正常。**Twikoo 后端部署并填入 envId 后需复测真实留言组件**（当前占位是预期行为，不是故障）。
 - 站内链接/资源检查（Python 一次性脚本，解析 `dist` 全部 HTML 的 `href` / `src`）上次结果：2332 条站内链接 0 broken；60 个页面的 `.lang-toggle` 目标全部存在（中文 ↔ 英文对应页面）。`dist/assets/banners` 10 个 webp、`dist/assets/games` 2 个 webp 都存在。新增资源/路由后重新查。
@@ -551,6 +558,7 @@ BaseLayout (`src/layouts/BaseLayout.astro`) 的主要职责：
 
 | 日期 | 核对内容 | 版本/提交 |
 | --- | --- | --- |
+| 2026-12-29 | 新增点击飘落花瓣绽放完整桃花：`#petal-bloom-canvas` 上层画布（z-index 8、pointer-events none）、捕获阶段仅在命中花瓣时拦截跳转、4.6s 生命周期、reduced-motion 静态绽放与再点移除；同步更新 §7.4 / §10 / §17 / §20 | 第 4 版（`v4`，功能提交 `b584447`） |
 | 2026-12-28 | 新增第 3 版：归档页写作日历热力图（中英文；`groupPostsByMonth` 按月聚合、5 档颜色分级、少/多图例、移动端适配）；同步更新 §2 / §6 / §17 / §20 | 第 3 版（`v3`，功能提交 `8f66423`） |
 | 2026-12-28 | 新增第 2 版交互：Banner 自动轮播（9s、悬停暂停、reduced-motion 关闭）、今日花签彩蛋（确定性每日一签）、giscus 文章评论（中英文、明暗换肤）、留言箱 `/guestbook/` + `/en/guestbook/`（Twikoo）；新增 `src/data/comments.ts` 统一配置、`PostComments.astro`、留言箱页面、Header「留言」导航；同步更新 §2 / §6 / §6.2 / §7.1 / §7.2 / §10 / §17 / §19 | 第 2 版（`v2`，功能提交 `df4588a`，已推送并部署上线） |
 | 2026-12-28 | 补充 §21「每次同步提交到 GitHub 的检查清单」：推送前提醒用户开启 VPN、同步更新 `log.md` / `states.json`（只保留最终状态）、版本号与 tag 对齐、镜像同步与部署验证；修正 §3/§16 的 tag 描述 | 文档更新（`v1` 之后） |
