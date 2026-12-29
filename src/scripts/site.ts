@@ -255,6 +255,15 @@ window.addEventListener("keydown", (event) => {
 const hero = $("[data-petal-host], .hero[data-home-hero]");
 const canvas = $("#petal-canvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
+let bloomCanvas = null;
+let bctx = null;
+if (hero && canvas) {
+  bloomCanvas = document.createElement("canvas");
+  bloomCanvas.id = "petal-bloom-canvas";
+  bloomCanvas.setAttribute("aria-hidden", "true");
+  hero.insertBefore(bloomCanvas, canvas.nextSibling);
+  bctx = bloomCanvas.getContext("2d");
+}
 const palettes = {
   dark: [
     ["#fff4e1", "#ffb4c1", "#e94e73"],
@@ -269,6 +278,7 @@ const palettes = {
   ],
 };
 let petals = [];
+let blooms = [];
 let cw = 0;
 let ch = 0;
 let dpr = 1;
@@ -306,6 +316,7 @@ function newPetal(fromTop) {
 function seedPetals() {
   const count = Math.max(32, Math.min(82, Math.round((cw * ch) / 21000)));
   petals = Array.from({ length: count }, () => newPetal(false));
+  blooms = [];
 }
 
 function syncPetalTone() {
@@ -318,6 +329,8 @@ function syncPetalTone() {
     if (petalTone === "light" && !wasLight) petal.opacity *= 0.84;
     if (petalTone === "dark" && wasLight) petal.opacity = Math.min(0.92, petal.opacity / 0.84);
   }
+  for (const bloom of blooms) bloom.color = randomColor();
+  if (reduceMotion.matches && ctx) renderFrame(0);
 }
 
 function resizeCanvas() {
@@ -331,20 +344,25 @@ function resizeCanvas() {
   canvas.style.width = `${cw}px`;
   canvas.style.height = `${ch}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (bloomCanvas && bctx) {
+    bloomCanvas.width = Math.round(cw * dpr);
+    bloomCanvas.height = Math.round(ch * dpr);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
   seedPetals();
   if (reduceMotion.matches) renderFrame(0);
 }
 
-function petalPath() {
-  ctx.beginPath();
-  ctx.moveTo(0, 1.02);
-  ctx.bezierCurveTo(-0.43, 0.72, -0.91, 0.32, -1.0, -0.17);
-  ctx.bezierCurveTo(-1.11, -0.67, -0.9, -1.17, -0.53, -1.33);
-  ctx.bezierCurveTo(-0.3, -1.46, -0.13, -1.4, 0, -1.17);
-  ctx.bezierCurveTo(0.13, -1.4, 0.33, -1.46, 0.57, -1.33);
-  ctx.bezierCurveTo(0.93, -1.17, 1.13, -0.73, 1.0, -0.17);
-  ctx.bezierCurveTo(0.9, 0.27, 0.43, 0.7, 0, 1.02);
-  ctx.closePath();
+function petalPath(c = ctx) {
+  c.beginPath();
+  c.moveTo(0, 1.02);
+  c.bezierCurveTo(-0.43, 0.72, -0.91, 0.32, -1.0, -0.17);
+  c.bezierCurveTo(-1.11, -0.67, -0.9, -1.17, -0.53, -1.33);
+  c.bezierCurveTo(-0.3, -1.46, -0.13, -1.4, 0, -1.17);
+  c.bezierCurveTo(0.13, -1.4, 0.33, -1.46, 0.57, -1.33);
+  c.bezierCurveTo(0.93, -1.17, 1.13, -0.73, 1.0, -0.17);
+  c.bezierCurveTo(0.9, 0.27, 0.43, 0.7, 0, 1.02);
+  c.closePath();
 }
 
 function drawPetal(petal) {
@@ -383,6 +401,206 @@ function drawPetal(petal) {
   ctx.restore();
 }
 
+const BLOOM_LIFE = 4.6;
+
+function easeOutCubic(t) {
+  const k = 1 - Math.min(1, Math.max(0, t));
+  return 1 - k * k * k;
+}
+
+function easeOutBack(t) {
+  const x = Math.min(1, Math.max(0, t)) - 1;
+  return 1 + 2.70158 * x * x * x + 1.70158 * x * x;
+}
+
+function newBloom(petal) {
+  return {
+    x: petal.x,
+    y: petal.y,
+    rot: petal.rot,
+    size: Math.max(32, Math.min(46, petal.size * 2.8)),
+    color: petal.color,
+    age: 0,
+    life: BLOOM_LIFE,
+    sparks: Array.from({ length: 10 }, (_, i) => ({
+      angle: (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.45,
+      speed: 28 + Math.random() * 34,
+      r: 1.2 + Math.random() * 1.6,
+    })),
+  };
+}
+
+// 点击飘落的单瓣后原地舒展成一朵五瓣桃花，短暂停留后淡出，原花瓣从顶部重新飘落。
+function drawBlossom(bloom) {
+  if (!bctx) return;
+  const ctx = bctx;
+  const still = reduceMotion.matches;
+  const age = still ? 0.7 : bloom.age;
+  const openT = Math.min(1, age / 0.68);
+  const unfold = easeOutCubic(openT);
+  const scale = still ? 1 : Math.max(0.18, easeOutBack(openT));
+  const alpha = still ? 0.96 : Math.min(1, age / 0.15) * Math.min(1, Math.max(0, (bloom.life - age) / 1.15));
+  if (alpha <= 0.01) return;
+
+  const x = bloom.x;
+  const y = bloom.y + (still ? 0 : Math.sin(age * 2.4) * 2.2);
+  const R = bloom.size;
+
+  if (!still && bloom.age < 0.95) {
+    const ringT = bloom.age / 0.95;
+    ctx.save();
+    ctx.globalAlpha = (1 - ringT) * 0.42;
+    ctx.strokeStyle = petalTone === "light" ? "#d84b70" : "#ffc2cf";
+    ctx.lineWidth = 1.6 * (1 - ringT * 0.5);
+    ctx.beginPath();
+    ctx.arc(x, y, R * (0.45 + ringT * 1.2), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (!still && bloom.age < 1.35) {
+    const sparkAlpha = (1 - bloom.age / 1.35) * alpha;
+    ctx.save();
+    for (const spark of bloom.sparks) {
+      const dist = R * 0.45 + spark.speed * bloom.age;
+      ctx.globalAlpha = sparkAlpha * 0.85;
+      ctx.fillStyle = "#ffd98a";
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(spark.angle) * dist, y + Math.sin(spark.angle) * dist, spark.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(bloom.rot + (still ? 0 : age * 0.16));
+
+  const s = (R / 2.45) * scale;
+  const widthScale = s * (0.5 + 0.3 * unfold);
+  const lenScale = s * (0.64 + 0.36 * unfold);
+  for (let i = 0; i < 5; i++) {
+    const angle = (i - 2) * (Math.PI * 2 / 5) * unfold;
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.scale(widthScale, lenScale);
+    ctx.translate(0, -1.05);
+    ctx.shadowColor = petalTone === "light" ? "rgba(206,52,92,.26)" : "rgba(255,98,126,.42)";
+    ctx.shadowBlur = 14;
+    const gradient = ctx.createLinearGradient(0, -1.45, 0.18, 1.04);
+    gradient.addColorStop(0, bloom.color[0]);
+    gradient.addColorStop(0.48, bloom.color[1]);
+    gradient.addColorStop(1, bloom.color[2]);
+    ctx.fillStyle = gradient;
+    petalPath(ctx);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "rgba(255,248,240,.5)";
+    ctx.lineWidth = 0.06;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(135,22,58,.18)";
+    ctx.lineWidth = 0.05;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, 0.62);
+    ctx.quadraticCurveTo(-0.12, -0.1, 0, -0.96);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const stamenAlpha = still ? 1 : Math.min(1, Math.max(0, (unfold - 0.3) / 0.7));
+  if (stamenAlpha > 0) {
+    ctx.save();
+    ctx.globalAlpha = alpha * stamenAlpha;
+    const innerR = R * 0.07 * scale;
+    const outerR = R * 0.66 * scale;
+    ctx.strokeStyle = petalTone === "light" ? "rgba(176,44,78,.72)" : "rgba(255,190,160,.78)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.18;
+      const tipR = outerR * (i % 2 === 0 ? 1 : 0.86);
+      const tx = Math.cos(a) * tipR;
+      const ty = Math.sin(a) * tipR;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+      ctx.quadraticCurveTo(Math.cos(a + 0.12) * tipR * 0.62, Math.sin(a + 0.12) * tipR * 0.62, tx, ty);
+      ctx.stroke();
+      ctx.fillStyle = "#ffd477";
+      ctx.beginPath();
+      ctx.arc(tx, ty, Math.max(1.4, R * 0.048), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const coreR = R * 0.15 * scale;
+    const coreGrad = ctx.createRadialGradient(-coreR * 0.25, -coreR * 0.25, coreR * 0.1, 0, 0, coreR);
+    coreGrad.addColorStop(0, "#fff4c8");
+    coreGrad.addColorStop(0.55, "#f7c668");
+    coreGrad.addColorStop(1, "#df8b3c");
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function bloomNearestPetal(event) {
+  if (!canvas || !ctx || (event.button != null && event.button > 0)) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  if (x < 0 || y < 0 || x > cw || y > ch) return;
+  if (reduceMotion.matches) {
+    for (let i = blooms.length - 1; i >= 0; i--) {
+      if (Math.hypot(blooms[i].x - x, blooms[i].y - y) <= blooms[i].size) {
+        event.preventDefault();
+        event.stopPropagation();
+        blooms.splice(i, 1);
+        renderBlooms(0);
+        return;
+      }
+    }
+  }
+  let hitIndex = -1;
+  let bestDist = Infinity;
+  for (let i = petals.length - 1; i >= 0; i--) {
+    const petal = petals[i];
+    const dist = Math.hypot(petal.x - x, petal.y - y);
+    const reach = Math.max(22, petal.size * 2.0);
+    if (dist <= reach && dist < bestDist) {
+      bestDist = dist;
+      hitIndex = i;
+    }
+  }
+  if (hitIndex === -1) return;
+  // 仅在命中花瓣时拦截默认跳转，未命中时卡片、链接、按钮行为保持原样。
+  event.preventDefault();
+  event.stopPropagation();
+  const picked = petals[hitIndex];
+  blooms.push(newBloom(picked));
+  if (blooms.length > 16) blooms.shift();
+  Object.assign(picked, newPetal(true), { y: -20 - Math.random() * 28 });
+  if (reduceMotion.matches) renderBlooms(0);
+}
+
+if (hero && canvas) hero.addEventListener("click", bloomNearestPetal, true);
+
+function renderBlooms(dt) {
+  if (!bctx) return;
+  bctx.clearRect(0, 0, cw, ch);
+  for (let i = blooms.length - 1; i >= 0; i--) {
+    const bloom = blooms[i];
+    if (dt > 0) bloom.age += dt;
+    if (bloom.age >= bloom.life) {
+      blooms.splice(i, 1);
+      continue;
+    }
+    drawBlossom(bloom);
+  }
+}
+
 function renderFrame(dt) {
   if (!ctx) return;
   ctx.clearRect(0, 0, cw, ch);
@@ -403,6 +621,7 @@ function renderFrame(dt) {
     }
     drawPetal(petal);
   }
+  renderBlooms(dt);
 }
 
 function loop(now) {
