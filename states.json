@@ -19,7 +19,7 @@
     "lastCheckedStatus": 200,
     "languages": ["zh", "en"],
     "englishUrl": "https://3913021595.github.io/en/",
-    "onlineVersion": "第 3 版（v3，线上当前版本；第 4 版 v4 推送部署中）"
+    "onlineVersion": "第 4 版（v4，已部署上线）"
   },
   "repository": {
     "url": "https://github.com/3913021595/3913021595.GitHub.io",
@@ -87,6 +87,10 @@
       "pages": 5,
       "words": 2022
     },
+    "v4OnlineChecked": [
+      "线上首页 https://3913021595.github.io/ HTTP 200，线上 /_astro/*.js bundle 包含 petal-bloom-canvas",
+      "线上页面自动创建 #petal-bloom-canvas（z-index 8、pointer-events none），浏览器实测点击飘落花瓣绽放五瓣桃花（非透明像素 1222）且页面未跳转"
+    ],
     "v4LocalChecked": [
       "点击飘落花瓣后 #petal-bloom-canvas 绘制五瓣桃花与金色花蕊（非透明像素 2102），完整显示在文章卡片封面上方",
       "点到卡片热区的花瓣时页面不跳转（pathname 保持 /），未命中花瓣的点击不拦截（Banner 切图、#tone-toggle 明暗切换正常）",
