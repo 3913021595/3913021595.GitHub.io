@@ -1,6 +1,6 @@
 {
   "uid": "3546934027488030",
-  "syncedAt": "2026-12-31T06:44:03.980Z",
+  "syncedAt": "2026-12-31T19:57:51.945Z",
   "profile": {
     "uid": "3546934027488030",
     "name": "容易出覅好吃",
@@ -74,7 +74,6 @@
   },
   "warnings": [
     "投稿列表接口触发风控（-412），使用已有快照兜底",
-    "视频 BV1ihY265Eqc 详情读取失败（request was banned）",
-    "视频 BV1LaY26CE7J 详情读取失败（request was banned）"
+    "视频 BV1ihY265Eqc 详情读取失败（request was banned）"
   ]
 }
